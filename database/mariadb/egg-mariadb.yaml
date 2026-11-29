@@ -129,7 +129,7 @@ scripts:
       printf "%b%21s%b%s%b%21s%b\n" "${BLUE}║${NC}" "" "${GREEN}${BOLD}" "INSTALLATION COMPLETED" "${NC}" "" "${BLUE}║${NC}"
       printf "%b\n" "${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}"
       printf "%b  %b %-57s%b\n" "${BLUE}║${NC}" "${GREEN}[OK]${NC}" "MariaDB Server ready (initializes on first start)" "${BLUE}║${NC}"
-      printf "%b  Support: %-53s%b\n" "${BLUE}║${NC}" "https://donate.goover.dev" "${BLUE}║${NC}"
+      printf "%b  Support: %-53s%b\n" "${BLUE}║${NC}" "https://goover.dev" "${BLUE}║${NC}"
       printf "%b\n" "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
       printf "\n"
     container: 'mariadb:lts'
