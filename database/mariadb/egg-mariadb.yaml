@@ -340,13 +340,25 @@ scripts:
       echo -e "${BLUE}-------------------------------------------------${NC}"
 
       # ----------------------------
-      # 4. Launch MariaDB in Foreground (clean SIGINT/SIGTERM handling via tini)
+      # 4. Launch MariaDB with Graceful Shutdown (translate SIGINT/^C -> SIGTERM)
       # ----------------------------
+      MARIADB_PID=""
+      graceful_shutdown() {
+          if [ -n "${MARIADB_PID}" ] && kill -0 "${MARIADB_PID}" 2>/dev/null; then
+              echo -e "${YELLOW}Stop signal received — shutting down MariaDB gracefully...${NC}"
+              kill -TERM "${MARIADB_PID}" 2>/dev/null || true
+              wait "${MARIADB_PID}" 2>/dev/null || true
+          fi
+      }
+      trap graceful_shutdown SIGINT SIGTERM
+
       # shellcheck disable=SC2086
-      exec "${MARIADBD}" \
+      "${MARIADBD}" \
           --defaults-file="${CNF}" \
           --innodb-buffer-pool-size="${BUFFER_POOL}" \
-          ${EXTRA_ARGS}
+          ${EXTRA_ARGS} &
+      MARIADB_PID=$!
+      wait "${MARIADB_PID}"
       STARTEOF
 
       chmod +x /mnt/server/start.sh
