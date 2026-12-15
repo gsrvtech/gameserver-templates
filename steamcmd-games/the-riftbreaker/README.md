@@ -1,0 +1,81 @@
+# The Riftbreaker
+
+## Author & Contributors
+
+| Name   | GitHub Profile             | Buy me a Coffee                                                                     |
+|--------|----------------------------|-------------------------------------------------------------------------------------|
+| gOOvER | https://github.com/gOOvER  | [![donate](https://img.shields.io/badge/Donate-Ko--fi-red)](https://donate.goover.dev) |
+
+*Based on [pelican-eggs/games-steamcmd#328](https://github.com/pelican-eggs/games-steamcmd/pull/328) and [pelican-eggs/yolks#387](https://github.com/pelican-eggs/yolks/pull/387), adapted for `ghcr.io/goover/games:riftbreaker` (built on `ghcr.io/goover/wine:staging`).*
+
+---
+
+## About The Riftbreaker
+
+**The Riftbreaker** is a base-building, survival game with Action-RPG elements. This Pelican egg installs EXOR Studios' Windows dedicated co-op server (Steam App ID `4114030`) via SteamCMD and runs it headless under Wine Staging on Linux `amd64`.
+
+---
+
+## Download this Egg
+
+This is a **Pelican** YAML egg (`egg-the-riftbreaker.yaml`).
+
+> **Pterodactyl users:** You can get a Pterodactyl-compatible version in two ways:
+> - 🔀 Convert it yourself with **[Scramble Egg Converter](https://redthirten.github.io/scramble-egg-converter/)**
+> - 💬 Download a pre-built version via `/egg download` in our **[Discord server](http://discord.gg/raurR4vshX)**
+
+---
+
+## Docker Image
+
+- `ghcr.io/goover/games:riftbreaker` (Linux `amd64`, based on `ghcr.io/goover/wine:staging`)
+
+On first start, the Wine entrypoint automatically provisions `vcrun2022` and `d3dcompiler_47` into `/home/container/.wine`. Subsequent starts reuse the persistent prefix.
+
+---
+
+## Server Ports & Networking
+
+| Mode | Port / Identity | Description |
+|------|-----------------|-------------|
+| **Direct IP** (`RB_NETWORK=direct`) | UDP `6321` (primary allocation) | Connect via `connect "ip:<IP>:6321"` in the in-game console |
+| **Steam** (`RB_NETWORK=steam`) | Dynamic `steamid:` (logged on start) | Connect via `connect "steamid:<SERVER_ID>"` or enable `RB_BROADCAST=1` |
+
+---
+
+## Passwords (Optional)
+
+In `panel` mode, create `server/riftbreaker-secrets.json` to configure optional join or RCON passwords without storing them in Panel environment variables:
+
+```json
+{
+  "join_password": "your-join-password",
+  "rcon_password": "your-rcon-password"
+}
+```
+
+---
+
+## Support
+
+Support is provided exclusively via Discord.
+
+[![Join our Discord server!](https://invidget.switchblade.xyz/raurR4vshX)](http://discord.gg/raurR4vshX)
+
+---
+
+## Home Hosting
+
+I cannot and will not provide support for servers hosted at home. 99 % of such issues are caused by incorrect network settings across many different configurations — I simply don't have the time to debug them individually.
+
+---
+
+## Tags
+
+`steamcmd`, `wine`, `coop`, `survival`, `base-building`, `action-rpg`
+
+---
+
+## License
+
+This Egg is licensed under the AGPLv3 licence.

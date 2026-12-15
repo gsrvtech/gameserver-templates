@@ -1,0 +1,262 @@
+_comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
+meta:
+  version: PLCN_v3
+  update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/the-riftbreaker/egg-the-riftbreaker.yaml'
+exported_at: '2026-11-30T17:58:00+00:00'
+name: 'The Riftbreaker'
+author: 'eggs@goover.de'
+uuid: 4d9c7e2a-8b14-4f63-9c51-7e2a8f3b6d19
+description: 'The Riftbreaker co-op dedicated server (Wine Staging, Linux amd64). Open Campaign lets you choose your starting biome, explore at your own pace, and build the Prime Rift Station without story missions. Story Campaign follows Ashley and Mr. Riggs through guided missions starting in the Tropical Zone. Survival is a focused base-defense run against escalating enemy waves. Existing Save resumes the exact slot you name.'
+icon: null
+tags:
+  - steamcmd
+  - wine
+  - coop
+  - survival
+features:
+  - steam_disk_space
+docker_images:
+  'The Riftbreaker (Wine Staging - amd64)': 'ghcr.io/goover/games:riftbreaker'
+file_denylist: {}
+startup_commands:
+  Default: 'cd /home/container/server/bin && wine ./DedicatedServer.exe cli=1 config="${RB_CONFIG_FILE}"'
+config:
+  files: {}
+  startup:
+    done: ServerGameplayState
+  logs: {}
+  stop: ^C
+scripts:
+  installation:
+    script: |-
+      #!/bin/bash
+      # ------------------------------------------------
+      # The Riftbreaker Dedicated Server Installscript
+      # License: AGPLv3
+      # Author: gOOvER (https://dsc.gg/goover)
+      # Donate: https://donate.goover.dev
+      # Based on: pelican-eggs/games-steamcmd#328
+      # ------------------------------------------------
+
+      set -euo pipefail
+
+      # ----------------------------
+      # Colors via tput (with fallback to basic ANSI)
+      # ----------------------------
+      if tput setaf 1 >/dev/null 2>&1; then
+          RED=$(tput setaf 1)
+          GREEN=$(tput setaf 2)
+          YELLOW=$(tput setaf 3)
+          BLUE=$(tput setaf 4)
+          CYAN=$(tput setaf 6)
+          WHITE=$(tput setaf 7)
+          BOLD=$(tput bold)
+          NC=$(tput sgr0)
+      else
+          RED='\033[0;31m'
+          GREEN='\033[0;32m'
+          YELLOW='\033[1;33m'
+          BLUE='\033[0;34m'
+          CYAN='\033[0;36m'
+          WHITE='\033[1;37m'
+          BOLD='\033[1m'
+          NC='\033[0m'
+      fi
+
+      print_section() { printf "\n%b\n" "${BLUE}┌─ ${CYAN}${BOLD}$*${NC}"; }
+      print_end()     { printf "%b\n" "${BLUE}└─${NC}"; }
+      print_step()    { printf "%b\n" "${BLUE}│${NC}  ${CYAN}→${NC} $*"; }
+      print_ok()      { printf "%b\n" "${BLUE}│${NC}  ${GREEN}✓${NC} $*"; }
+      print_warn()    { printf "%b\n" "${BLUE}│${NC}  ${YELLOW}⚠${NC} $*"; }
+      print_error()   { printf "%b\n" "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2; }
+
+      clear 2>/dev/null || true
+      printf "\n"
+      printf "%b\n" "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "%b%16s%b%s%b%16s%b\n" "${BLUE}║${NC}" "" "${YELLOW}${BOLD}" "THE RIFTBREAKER DEDICATED SERVER" "${NC}" "" "${BLUE}║${NC}"
+      printf "%b%17s%b%s%b%17s%b\n" "${BLUE}║${NC}" "" "${WHITE}" "SteamCMD Installation (App 4114030)" "${NC}" "" "${BLUE}║${NC}"
+      printf "%b\n" "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+
+      volume="${RIFTBREAKER_VOLUME:-/mnt/server}"
+      export HOME="$volume"
+      steamcmd="$volume/steamcmd"
+
+      print_section "Directory & SteamCMD Setup"
+      print_step "Preparing server directories in $volume..."
+      mkdir -p "$volume/server/steamapps" "$steamcmd"
+
+      archive="$(mktemp)"
+      trap 'rm -f -- "$archive"' EXIT
+
+      print_step "Downloading SteamCMD..."
+      curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+          --output "$archive" \
+          https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+      tar -xzf "$archive" -C "$steamcmd"
+      print_ok "SteamCMD ready at $steamcmd"
+      print_end
+
+      print_section "Downloading The Riftbreaker Server (App 4114030)"
+      print_step "Fetching Windows depot metadata and installing server files..."
+      cd "$steamcmd"
+      # Explicitly request this app's details before installation. A cold cache
+      # can lack its Windows depot metadata even after the bulk app-info refresh.
+      timeout 900 ./steamcmd.sh \
+          +@sSteamCmdForcePlatformType windows \
+          +force_install_dir "$volume/server" \
+          +login anonymous \
+          +app_info_update 1 \
+          +app_info_print 4114030 \
+          +app_update 4114030 validate \
+          +quit
+
+      if [[ ! -f "$volume/server/bin/DedicatedServer.exe" ]]; then
+          print_error "App 4114030 did not install server/bin/DedicatedServer.exe."
+          print_end
+          exit 1
+      fi
+      print_ok "Verified server/bin/DedicatedServer.exe"
+      print_end
+
+      print_section "Default Configuration"
+      if [[ ! -e "$volume/server/riftbreaker.cfg" ]]; then
+          print_step "Creating default manual config at server/riftbreaker.cfg..."
+          (
+              umask 077
+              set -o noclobber
+              cat > "$volume/server/riftbreaker.cfg" <<'RIFTBREAKER_CONFIG'
+      set app_mode "server"
+      set server_name "Riftbreaker Dedicated Server"
+      set server_broadcast_enabled "0"
+      set server_pause_game_when_empty "1"
+      set server_max_players_count "4"
+      set disable_steam "1"
+
+      set campaign "open/open"
+      set mission "campaigns/open/headquarters_desert"
+      set difficulty "normal"
+      RIFTBREAKER_CONFIG
+          )
+          print_ok "Created server/riftbreaker.cfg"
+      else
+          print_ok "Existing server/riftbreaker.cfg preserved"
+      fi
+      print_end
+
+      printf "\n%b\n" "${GREEN}✓ Installation complete!${NC}"
+    container: 'ghcr.io/goover/installers:debian'
+    entrypoint: bash
+variables:
+  - name: 'Server Name'
+    description: 'Display name shown to players. Set optional passwords in server/riftbreaker-secrets.json.'
+    env_variable: RB_NAME
+    default_value: 'Riftbreaker Dedicated Server'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - 'max:128'
+    sort: 1
+  - name: 'Config Source'
+    description: 'panel generates server/riftbreaker-panel.cfg. manual uses server/riftbreaker.cfg without rewriting it.'
+    env_variable: RB_CONFIG_MODE
+    default_value: panel
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - 'in:panel,manual'
+    sort: 2
+  - name: Networking
+    description: 'direct uses primary allocation UDP 6321. steam uses Steam networking (App ID 780310).'
+    env_variable: RB_NETWORK
+    default_value: direct
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - 'in:direct,steam'
+    sort: 3
+  - name: 'Server Browser Broadcast'
+    description: '1 lists a Steam-mode server in the in-game browser. 0 disables listing. Requires steam networking.'
+    env_variable: RB_BROADCAST
+    default_value: '0'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - 'in:0,1'
+    sort: 4
+  - name: 'Max Players'
+    description: 'Officially supported co-op player limit is 4 (1-4).'
+    env_variable: RB_PLAYERS
+    default_value: '4'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - 'between:1,4'
+    sort: 5
+  - name: 'Pause When Empty'
+    description: '1 pauses simulation when the last player leaves. 0 keeps it running.'
+    env_variable: RB_PAUSE_EMPTY
+    default_value: '1'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - 'in:0,1'
+    sort: 6
+  - name: 'World Mode'
+    description: 'open: choose a starting biome and build at your own pace. story: guided co-op campaign from Tropical Zone. survival: wave-defense run. save: load the exact existing save slot below.'
+    env_variable: RB_WORLD
+    default_value: open
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - 'in:open,story,survival,save'
+    sort: 7
+  - name: 'Starting Biome'
+    description: 'Leave blank for the mode default. magma and swamp_lakes are survival-only. Ignored in story and save modes.'
+    env_variable: RB_BIOME
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - 'in:jungle,metallic,acid,ice,swamp,caverns,desert,magma,swamp_lakes'
+    sort: 8
+  - name: Difficulty
+    description: 'Applies to new worlds. Mapped automatically to each world mode''s native difficulty setting.'
+    env_variable: RB_DIFFICULTY
+    default_value: normal
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - 'in:easy,normal,hard,brutal'
+    sort: 9
+  - name: 'Save Slot'
+    description: 'For World Mode "save", enter the exact save slot name reported by the game.'
+    env_variable: RB_SAVE
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+      - 'max:128'
+    sort: 10
+  - name: 'Allow Non-Standard Direct Port'
+    description: 'Set to 1 to allow direct-IP mode when the Pelican allocation port is not 6321 (e.g. behind port forwarding).'
+    env_variable: RB_ALLOW_NONSTANDARD_PORT
+    default_value: '0'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - 'in:0,1'
+    sort: 11
