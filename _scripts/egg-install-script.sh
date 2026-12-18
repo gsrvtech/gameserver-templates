@@ -789,10 +789,6 @@ cleanup() {
     # Remove temporary files silently
     rm -f /tmp/steamcmd.tar.gz /tmp/depotdownloader.zip /tmp/steam_output.log 2>/dev/null || true
     
-    # Clean up any leftover processes
-    pkill -f "steamcmd" 2>/dev/null || true
-    pkill -f "DepotDownloader" 2>/dev/null || true
-    
     # Clear sensitive variables
     unset STEAM_PASS STEAM_AUTH
     
@@ -821,59 +817,39 @@ run_steam_command() {
     # Create a temporary file to capture the exit code
     local exit_code_file="/tmp/steam_exit_$$.code"
     
-    # Execute command with proper exit code handling
-    {
-        "${cmd_array[@]}" 2>&1
-        echo $? > "$exit_code_file"
-    } | while IFS= read -r line; do
+    # Execute command with proper exit code handling under set -euo pipefail
+    set +e
+    "${cmd_array[@]}" 2>&1 | while IFS= read -r line; do
         # Save raw line to temp file
         echo "$line" >> "$temp_output"
         
         # Remove ANSI escape codes for cleaner logging
         local clean_line
-        clean_line=$(echo "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g' | sed 's/(B\[m//g')
+        clean_line=$(printf '%s\n' "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g; s/\(B\[m//g')
         
         # Skip banner messages, license info, and other non-error messages
-        if [[ "$clean_line" =~ (Image by gOOvER|discord.goover.dev|LICENSED UNDER|Redirecting stderr) ]] || \
+        if [[ "$clean_line" =~ (Image by gOOvER|discord\.goover\.dev|dsc\.gg/goover|LICENSED UNDER|Redirecting stderr) ]] || \
            [[ "$clean_line" =~ ^[[:space:]]*$ ]]; then
             continue
         fi
         
-        # Log relevant lines (filtered) to file
-        if ! echo "$clean_line" | grep -qiE "password|auth|token|secret"; then
-            # Only log errors, warnings, progress, and important messages
-            if [[ "$clean_line" =~ (ERROR|Failed|Warning|Success|Update|Downloading|Validating|progress|Installing|Loading) ]] || \
-               [[ "$clean_line" =~ ^\ *\[.*\] ]] || \
-               [[ "$clean_line" =~ "Depot download" ]] || \
-               [[ "$clean_line" =~ "Connecting" ]] || \
-               [[ "$clean_line" =~ "Waiting" ]] || \
-               [[ "$clean_line" =~ "App" ]] || \
-               [[ "$clean_line" =~ "state" ]]; then
-                echo "$clean_line" >> "$INSTALL_LOG" 2>/dev/null || true
-            fi
+        if printf '%s\n' "$clean_line" | grep -qiE "password|auth|token|secret"; then
+            continue
         fi
         
-        # Show progress lines on screen (update%, downloading, validating, installing)
-        if [[ "$clean_line" =~ (Update|Downloading|Validating|Installing|Loading|progress|state|[0-9]+%) ]] || \
-           [[ "$clean_line" =~ ^\ *\[.*\] ]] || \
-           [[ "$clean_line" =~ "Success" ]] || \
-           [[ "$clean_line" =~ "Depot download" ]] || \
-           [[ "$clean_line" =~ "App.*[0-9]+" ]]; then
-            # Filter out sensitive information before display
-            if ! echo "$clean_line" | grep -qiE "password|auth|token|secret|login"; then
+        echo "$clean_line" >> "$INSTALL_LOG" 2>/dev/null || true
+        
+        # Show progress & error lines on screen (never swallow errors)
+        if printf '%s\n' "$clean_line" | grep -qiE "update|downloading|validating|installing|loading|progress|state|success|depot download|error|fail|warn|unable|cannot|denied|invalid|missing|no data|no space|timeout|app.*[0-9]+|[0-9]+%" || \
+           [[ "$clean_line" =~ ^\ *\[.*\] ]]; then
+            if ! printf '%s\n' "$clean_line" | grep -qiE "login"; then
                 printf "${BLUE}│${NC}  ${WHITE}%s${NC}\n" "$clean_line"
             fi
         fi
     done
-    
-    # Read the exit code from the file
-    if [[ -f "$exit_code_file" ]]; then
-        exit_code=$(cat "$exit_code_file")
-        rm -f "$exit_code_file"
-    else
-        # If file doesn't exist, assume failure
-        exit_code=1
-    fi
+    exit_code="${PIPESTATUS[0]}"
+    set -e
+    rm -f "$exit_code_file"
     
     # Clean up temporary file
     rm -f "$temp_output"
@@ -937,7 +913,7 @@ run_steam_command() {
 # ----------------------------
 # Start Script Output
 # ----------------------------
-clear
+clear 2>/dev/null || true
 echo ""
 echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
 # "GAME INSTALLATION" = 17 chars, (64-17)/2 = 23 left, 24 right
@@ -1087,8 +1063,14 @@ if [[ "$DEPOTDOWNLOADER" != "1" ]]; then
         exit 1
     fi
 
-    print_step "Installing $GAME_NAME..."
+    print_step "Bootstrapping SteamCMD self-update..."
     cd "$STEAMCMD_DIR"
+    # First run self-updates steamcmd.sh in-place; on bind/overlay mounts bash may exit 2
+    # ("error reading input file: No data available") after overwriting the script.
+    ./steamcmd.sh +quit >> "$INSTALL_LOG" 2>&1 || true
+    print_ok "SteamCMD ready"
+
+    print_step "Installing $GAME_NAME..."
 
     # Build SteamCMD command array
     declare -a steam_cmd=(
