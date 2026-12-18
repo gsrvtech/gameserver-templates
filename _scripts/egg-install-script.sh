@@ -2,7 +2,7 @@
 # ------------------------------------------------
 # Generic Installscript Template for Pelican Eggs (Linux)
 # License: AGPLv3
-# Author: gOOvER (https://discord.goover.dev)
+# Author: gOOvER (https://dsc.gg/goover)
 # Donate: https://donate.goover.dev
 # ------------------------------------------------
 
@@ -14,8 +14,9 @@ set -euo pipefail  # Strict error handling
 HOME=/mnt/server
 export HOME
 
-# Ensure /mnt is owned by root
-chown -R root:root /mnt
+# Ensure /mnt/server exists (never touch /mnt/install which is mounted read-only)
+mkdir -p "$HOME"
+chown -R root:root "$HOME" 2>/dev/null || true
 
 # ----------------------------
 # Game Specific Configuration
@@ -66,9 +67,9 @@ DEPOTDOWNLOADER="${DEPOTDOWNLOADER:-0}"
 # ----------------------------
 # Locale Setup to suppress warnings
 # ----------------------------
-export LANG=en_US.UTF-8
-export LANGUAGE=en_US:en
-export LC_ALL=en_US.UTF-8
+export LANG=C.UTF-8
+export LANGUAGE=C.UTF-8
+export LC_ALL=C.UTF-8
 
 # ----------------------------
 # Logging Setup
