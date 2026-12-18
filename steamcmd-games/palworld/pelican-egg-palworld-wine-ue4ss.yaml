@@ -57,6 +57,8 @@ scripts:
       tar -xzvf steamcmd.tar.gz -C /mnt/server/steamcmd
       mkdir -p /mnt/server/steamapps
       cd /mnt/server/steamcmd
+      # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+      ./steamcmd.sh +quit >/dev/null 2>&1 || true
       echo -e "${GREEN}..done..${NC}"
 
       ## install game using steamcmd (Windows platform required)

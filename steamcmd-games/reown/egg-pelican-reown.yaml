@@ -178,6 +178,8 @@ scripts:
 
           cd "$STEAMCMD_DIR"
 
+          # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+          ./steamcmd.sh +quit >/dev/null 2>&1 || true
           log_info "Running SteamCMD..."
           ./steamcmd.sh +force_install_dir $HOME \
               +login $STEAM_USER $STEAM_PASS $STEAM_AUTH \

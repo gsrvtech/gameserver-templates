@@ -73,6 +73,8 @@ scripts:
       mkdir -p /mnt/server/steamapps # Fix steamcmd disk write error when this folder is missing
       cd /mnt/server/steamcmd
 
+      # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+      ./steamcmd.sh +quit >/dev/null 2>&1 || true
       # SteamCMD fails otherwise for some reason, even running as root.
       # This is changed at the end of the install process anyways.
       mkdir -p "$HOME"

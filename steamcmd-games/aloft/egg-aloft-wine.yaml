@@ -825,8 +825,6 @@ scripts:
           rm -f /tmp/steamcmd.tar.gz /tmp/depotdownloader.zip /tmp/steam_output.log 2>/dev/null || true
           
           # Clean up any leftover processes
-          pkill -f "steamcmd" 2>/dev/null || true
-          pkill -f "DepotDownloader" 2>/dev/null || true
           
           # Clear sensitive variables
           unset STEAM_PASS STEAM_AUTH
@@ -869,7 +867,7 @@ scripts:
               clean_line=$(echo "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g' | sed 's/(B\[m//g')
               
               # Skip banner messages, license info, and other non-error messages
-              if [[ "$clean_line" =~ (Image by gOOvER|discord.goover.dev|LICENSED UNDER|Redirecting stderr) ]] || \
+              if [[ "$clean_line" =~ (Image by gOOvER|dsc.gg/goover|LICENSED UNDER|Redirecting stderr) ]] || \
                  [[ "$clean_line" =~ ^[[:space:]]*$ ]]; then
                   continue
               fi
@@ -1125,6 +1123,8 @@ scripts:
           print_step "Installing $GAME_NAME..."
           cd "$STEAMCMD_DIR"
 
+          # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+          ./steamcmd.sh +quit >/dev/null 2>&1 || true
           # Build SteamCMD command array
           declare -a steam_cmd=(
               "./steamcmd.sh"

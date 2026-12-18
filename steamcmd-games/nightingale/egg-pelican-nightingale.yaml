@@ -98,6 +98,7 @@ scripts:
       echo -e "${BLUE}──────────────────────────────────────────────────────────────${NC}"
       echo -e "${YELLOW}Step 5: Installing game using SteamCMD...${NC}"
       echo -e "${BLUE}──────────────────────────────────────────────────────────────${NC}"
+      ./steamcmd.sh +quit >/dev/null 2>&1 || true
       ./steamcmd.sh +force_install_dir "$HOME" \
           +login "${STEAM_USER}" "${STEAM_PASS}" "${STEAM_AUTH}" \
           $( [[ "${WINDOWS_INSTALL}" == "1" ]] && printf %s '+@sSteamCmdForcePlatformType windows' ) \

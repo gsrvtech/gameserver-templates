@@ -42,27 +42,27 @@ scripts:
       # Author: gOOvER (https://dsc.gg/goover)
       # Donate: https://donate.goover.dev
       # ------------------------------------------------
-      
+
       set -euo pipefail  # Strict error handling
-      
+
       # ----------------------------
       # Environment Setup
       # ----------------------------
       HOME=/mnt/server
       export HOME
-      
+
       # Ensure /mnt/server exists (never touch read-only /mnt/install)
       mkdir -p "$HOME"
       chown -R root:root "$HOME" 2>/dev/null || true
-      
+
       # ----------------------------
       # Game Specific Configuration
       # ----------------------------
       GAME_NAME="ARK: Survival Ascended"
-      
+
       # Steam Client AppID for steam_appid.txt (optional, leave empty if not needed)
       SteamAppId="${SteamAppId:-}"
-      
+
       # ----------------------------
       # Configuration Initialization
       # ----------------------------
@@ -73,39 +73,39 @@ scripts:
       CONFIG_URL=""
       CONFIG_SAMPLE_FILE=""
       STEAMCMD_DIR="$HOME/steamcmd"
-      
+
       # ----------------------------
       # Library Copy Configuration (optional)
       # ----------------------------
       STEAM_LIBS_DEST=""
       LIB_COPY_ITEMS=()
-      
+
       # -----------------------------------------------------------------------------------
       # WARNING: Do not modify anything below this line unless you know what you are doing!
       # -----------------------------------------------------------------------------------
-      
+
       STEAM_USER="${STEAM_USER:-anonymous}"
       STEAM_PASS="${STEAM_PASS:-}"
       STEAM_AUTH="${STEAM_AUTH:-}"
       DEPOTDOWNLOADER="${DEPOTDOWNLOADER:-0}"
       : "${STEAM_APPID:?Environment variable STEAM_APPID must be set for $GAME_NAME}"  # mandatory
-      
+
       # ----------------------------
       # Locale Setup to suppress warnings
       # ----------------------------
       export LANG=C.UTF-8
       export LANGUAGE=C.UTF-8
       export LC_ALL=C.UTF-8
-      
+
       # ----------------------------
       # Logging Setup
       # ----------------------------
       SAFE_NAME="${GAME_NAME// /_}_install.log"
       INSTALL_LOG="$HOME/$SAFE_NAME"
-      
+
       # Initialize log file
       : > "$INSTALL_LOG"
-      
+
       # ----------------------------
       # Colors
       # ----------------------------
@@ -117,9 +117,9 @@ scripts:
       WHITE=$(tput setaf 7 2>/dev/null || echo "")
       BOLD=$(tput bold 2>/dev/null || echo "")
       NC=$(tput sgr0 2>/dev/null || echo "")
-      
+
       LINE="${BLUE}════════════════════════════════════════════════════════════════${NC}"
-      
+
       # ----------------------------
       # Logging Functions
       # ----------------------------
@@ -139,7 +139,7 @@ scripts:
           echo "$(date '+%Y-%m-%d %H:%M:%S') ${GREEN}[ OK ]${NC} $*"
           echo "$(date '+%Y-%m-%d %H:%M:%S') [ OK ] $*" >> "$INSTALL_LOG"
       }
-      
+
       print_step()    {
           echo "${BLUE}│${NC}  ${CYAN}→${NC} $*"
           echo "$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*" >> "$INSTALL_LOG"
@@ -156,19 +156,19 @@ scripts:
           echo "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2
           echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*" >> "$INSTALL_LOG"
       }
-      
+
       # ----------------------------
       # System Check Function
       # ----------------------------
       system_check() {
           local sys_info_file="$HOME/system_info.txt"
-      
+
           echo ""
           echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
           printf "${BLUE}║${NC}%20s${CYAN}${BOLD}%s${NC}%20s${BLUE}║${NC}\n" "" "SYSTEM INFORMATION CHECK" ""
           echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
           echo ""
-      
+
           {
               echo "=================================================================="
               echo "                   SYSTEM INFORMATION CHECK"
@@ -177,14 +177,14 @@ scripts:
               echo "=================================================================="
               echo ""
           } > "$sys_info_file"
-      
+
           # Kernel Information
           echo "${BLUE}┌─ ${CYAN}${BOLD}Kernel Information${NC}"
           if command -v uname &> /dev/null; then
               local kernel_name kernel_version distro_name="Unknown" distro_version=""
               kernel_name=$(uname -s)
               kernel_version=$(uname -r)
-      
+
               if [[ -f /etc/os-release ]]; then
                   while IFS='=' read -r key value; do
                       value="${value%\"}"; value="${value#\"}"
@@ -197,13 +197,13 @@ scripts:
                   distro_name="Debian"; distro_version=$(cat /etc/debian_version 2>/dev/null)
               fi
               [[ "$distro_name" == "Unknown" || -z "$distro_name" ]] && distro_name="$kernel_name"
-      
+
               echo "${BLUE}│${NC}  ${GREEN}✓${NC} Distro:  ${WHITE}${distro_name}${NC}"
               echo "${BLUE}│${NC}  ${GREEN}✓${NC} Kernel:  ${WHITE}${kernel_version}${NC}"
               { echo "KERNEL: ${distro_name} / ${kernel_version}"; echo ""; } >> "$sys_info_file"
           fi
           echo "${BLUE}└─${NC}"
-      
+
           # CPU Information
           echo ""
           echo "${BLUE}┌─ ${CYAN}${BOLD}CPU Information${NC}"
@@ -216,7 +216,7 @@ scripts:
               { echo "CPU: ${cpu_model} (${cpu_cores} cores)"; echo ""; } >> "$sys_info_file"
           fi
           echo "${BLUE}└─${NC}"
-      
+
           # Memory Information
           echo ""
           echo "${BLUE}┌─ ${CYAN}${BOLD}Memory (RAM)${NC}"
@@ -232,7 +232,7 @@ scripts:
               { echo "RAM: ${total_ram_mb} MB total, ${available_ram_mb} MB available"; echo ""; } >> "$sys_info_file"
           fi
           echo "${BLUE}└─${NC}"
-      
+
           # Disk Space
           echo ""
           echo "${BLUE}┌─ ${CYAN}${BOLD}Disk Space (Home Directory)${NC}"
@@ -253,7 +253,7 @@ scripts:
           echo "$(date '+%Y-%m-%d %H:%M:%S') [OK] System information saved to: ${sys_info_file}" >> "$INSTALL_LOG"
           echo ""
       }
-      
+
       # ----------------------------
       # Validation Functions
       # ----------------------------
@@ -263,7 +263,7 @@ scripts:
               exit 1
           fi
       }
-      
+
       validate_config_url() {
           if [[ "${CONFIG_INIT:-0}" -eq 1 ]] && [[ -n "$CONFIG_URL" ]]; then
               if [[ ! "$CONFIG_URL" =~ ^https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(/.*)?$ ]]; then
@@ -272,7 +272,7 @@ scripts:
               fi
           fi
       }
-      
+
       validate_steam_credentials() {
           local suspicious_chars='[;&|`$()]'
           if [[ "$STEAM_USER" =~ $suspicious_chars ]]; then
@@ -285,7 +285,7 @@ scripts:
               log_error "STEAM_AUTH contains suspicious characters"; exit 1
           fi
       }
-      
+
       validate_path() {
           local path="$1" name="$2"
           if [[ "$path" =~ \.\. ]] || [[ "$path" =~ ^/etc ]] || [[ "$path" =~ ^/root ]]; then
@@ -295,15 +295,15 @@ scripts:
               log_error "Path $name must start with HOME directory: $path"; exit 1
           fi
       }
-      
+
       check_dependencies() {
           local deps=("curl" "tar")
           local missing=()
-      
+
           for dep in "${deps[@]}"; do
               if ! command -v "$dep" >/dev/null 2>&1; then missing+=("$dep"); fi
           done
-      
+
           if [[ "${#missing[@]}" -gt 0 ]]; then
               if command -v apt-get >/dev/null 2>&1; then
                   export DEBIAN_FRONTEND=noninteractive
@@ -320,7 +320,7 @@ scripts:
                   print_error "Unsupported Linux distribution"; exit 1
               fi
           fi
-      
+
           missing=()
           for dep in "${deps[@]}"; do
               if ! command -v "$dep" >/dev/null 2>&1; then missing+=("$dep"); fi
@@ -330,14 +330,14 @@ scripts:
           fi
           echo "$(date '+%Y-%m-%d %H:%M:%S') [OK] All required dependencies found" >> "$INSTALL_LOG"
       }
-      
+
       # ----------------------------
       # Download with Retry
       # ----------------------------
       # shellcheck disable=SC2317
       download_with_retry() {
           local url="$1" output="$2" retries="${3:-3}" desc="${4:-file}"
-      
+
           for i in $(seq 1 "$retries"); do
               echo "$(date '+%Y-%m-%d %H:%M:%S') [INFO] Downloading $desc (attempt $i/$retries)..." >> "$INSTALL_LOG"
               if curl -fsSL --connect-timeout 30 --max-time 300 --retry 1 --location \
@@ -354,7 +354,7 @@ scripts:
           echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] Failed to download $desc after $retries attempts" >> "$INSTALL_LOG"
           return 1
       }
-      
+
       # ----------------------------
       # Safe command execution
       # ----------------------------
@@ -369,7 +369,7 @@ scripts:
               print_error "$desc failed (exit code $exit_code)"; exit 1
           fi
       }
-      
+
       # ----------------------------
       # Library Copy Helper
       # ----------------------------
@@ -378,7 +378,7 @@ scripts:
           "tier0_s.dll" "tier0_s64.dll"
           "vstdlib_s.dll" "vstdlib_s64.dll"
       )
-      
+
       _copy_single_lib() {
           local src="$1" dest="$2"
           [[ ! -e "$src" ]] && { print_error "Source not found: $src"; return; }
@@ -389,7 +389,7 @@ scripts:
               cp -f "$src" "$dest" >/dev/null 2>&1 && print_ok "Copied file: $src -> $dest" || print_warn "Failed to copy file: $src -> $dest"
           fi
       }
-      
+
       copy_game_libs() {
           [[ -z "${STEAM_LIBS_DEST:-}" ]] && [[ "${#LIB_COPY_ITEMS[@]}" -eq 0 ]] && return 0
           print_step "Copying libraries..."
@@ -406,7 +406,7 @@ scripts:
               _copy_single_lib "$src" "$dest"
           done
       }
-      
+
       # ----------------------------
       # Cleanup Function
       # ----------------------------
@@ -414,13 +414,12 @@ scripts:
       cleanup() {
           local exit_code=$?
           rm -f /tmp/steamcmd.tar.gz /tmp/steam_output.log 2>/dev/null || true
-          pkill -f "steamcmd" 2>/dev/null || true
           unset STEAM_PASS STEAM_AUTH
           exit "$exit_code"
       }
-      
+
       trap cleanup EXIT
-      
+
       # ----------------------------
       # Secure Steam Command Execution
       # ----------------------------
@@ -428,11 +427,11 @@ scripts:
           local desc="$1"
           local -a cmd_array=("${_STEAM_CMD[@]}")
           unset _STEAM_CMD
-      
+
           echo "$(date '+%Y-%m-%d %H:%M:%S') [INFO] Executing: $desc" >> "$INSTALL_LOG"
           local exit_code_file="/tmp/steam_exit_$.code"
           echo "${BLUE}│${NC}"
-      
+
           {
               "${cmd_array[@]}" 2>&1
               echo $? > "$exit_code_file"
@@ -451,7 +450,7 @@ scripts:
                   fi
               fi
           done
-      
+
           local exit_code=0
           if [[ -f "$exit_code_file" ]]; then
               exit_code=$(cat "$exit_code_file")
@@ -460,7 +459,7 @@ scripts:
               exit_code=1
           fi
           echo "${BLUE}│${NC}"
-      
+
           case "$exit_code" in
               0) echo "$(date '+%Y-%m-%d %H:%M:%S') [OK] $desc completed successfully" >> "$INSTALL_LOG"; return 0 ;;
               2) print_error "Steam login failed"; exit 1 ;;
@@ -470,7 +469,7 @@ scripts:
               *) [[ "$exit_code" -ne 0 ]] && { print_warn "$desc exited with code $exit_code"; exit 1; } ;;
           esac
       }
-      
+
       # ----------------------------
       # Start Script Output
       # ----------------------------
@@ -484,9 +483,9 @@ scripts:
       printf "${BLUE}║${NC}%*s${WHITE}%s${NC}%*s${BLUE}║${NC}\n" "$game_left" "" "${GAME_NAME}" "$game_right" ""
       echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
       echo ""
-      
+
       system_check
-      
+
       echo ""
       echo "${BLUE}┌─ ${CYAN}${BOLD}Pre-flight Checks${NC}"
       print_step "Validating environment..."
@@ -501,7 +500,7 @@ scripts:
       validate_path "$STEAMCMD_DIR" "STEAMCMD_DIR"
       print_ok "All checks passed"
       echo "${BLUE}└─${NC}"
-      
+
       echo ""
       echo "${BLUE}┌─ ${CYAN}${BOLD}Network Connectivity${NC}"
       if ! curl -s --connect-timeout 10 --max-time 15 "https://steamcdn-a.akamaihd.net" >/dev/null 2>&1; then
@@ -511,21 +510,21 @@ scripts:
       fi
       print_ok "HTTPS connection verified"
       echo "${BLUE}└─${NC}"
-      
+
       echo ""
       if [[ "$STEAM_USER" == "anonymous" ]]; then
           echo "${BLUE}•${NC} ${YELLOW}Using anonymous Steam login${NC}"
       else
           echo "${BLUE}•${NC} ${CYAN}Steam user:${NC} ${WHITE}$STEAM_USER${NC}"
       fi
-      
+
       # ----------------------------
       # Game Installation via SteamCMD
       # ----------------------------
       echo ""
       echo "${BLUE}┌─ ${CYAN}${BOLD}Game Installation (SteamCMD)${NC}"
       mkdir -p "$STEAMCMD_DIR" "$HOME/steamapps"
-      
+
       print_step "Downloading SteamCMD..."
       if download_with_retry \
           "https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz" \
@@ -534,17 +533,19 @@ scripts:
       else
           print_error "Failed to download SteamCMD"; exit 1
       fi
-      
+
       print_step "Extracting SteamCMD..."
       if tar -xzf /tmp/steamcmd.tar.gz -C "$STEAMCMD_DIR" >> "$INSTALL_LOG" 2>&1; then
           print_ok "SteamCMD extracted"
       else
           print_error "Failed to extract SteamCMD"; exit 1
       fi
-      
+
       print_step "Installing $GAME_NAME (Windows binaries via Proton)..."
       cd "$STEAMCMD_DIR"
-      
+
+      # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+      ./steamcmd.sh +quit >/dev/null 2>&1 || true
       declare -a steam_cmd=(
           "./steamcmd.sh"
           "+force_install_dir" "$HOME"
@@ -552,38 +553,38 @@ scripts:
       )
       [[ -n "$STEAM_PASS" ]] && steam_cmd+=("$STEAM_PASS")
       [[ -n "$STEAM_AUTH" ]] && steam_cmd+=("$STEAM_AUTH")
-      
+
       # ARK:SA requires Windows platform binaries for Proton
       steam_cmd+=("+@sSteamCmdForcePlatformType" "windows")
-      
+
       steam_cmd+=("+app_update" "1007" "validate")
       steam_cmd+=("+app_update" "$STEAM_APPID")
-      
+
       [[ -n "${STEAM_BETAID:-}" ]]   && steam_cmd+=("-beta" "$STEAM_BETAID")
       [[ -n "${STEAM_BETAPASS:-}" ]] && steam_cmd+=("-betapassword" "$STEAM_BETAPASS")
       [[ -n "${INSTALL_FLAGS:-}" ]]  && { read -ra flags <<< "$INSTALL_FLAGS"; steam_cmd+=("${flags[@]}"); }
-      
+
       steam_cmd+=("validate" "+quit")
-      
+
       _STEAM_CMD=("${steam_cmd[@]}")
       run_steam_command "SteamCMD installation"
       print_ok "Installation finished"
       echo "${BLUE}└─${NC}"
-      
+
       # ----------------------------
       # Steam Libraries Setup
       # ----------------------------
       echo ""
       echo "${BLUE}┌─ ${CYAN}${BOLD}Steam Libraries Setup${NC}"
       mkdir -p "$HOME/.steam/sdk32" "$HOME/.steam/sdk64"
-      
+
       if [[ -f "$STEAMCMD_DIR/linux32/steamclient.so" ]]; then
           cp -v "$STEAMCMD_DIR/linux32/steamclient.so" "$HOME/.steam/sdk32/steamclient.so" >/dev/null 2>&1 \
               && print_ok "32-bit Steam library copied" || print_warn "Failed to copy 32-bit library"
       else
           print_warn "32-bit Steam library not found"
       fi
-      
+
       if [[ -f "$STEAMCMD_DIR/linux64/steamclient.so" ]]; then
           cp -v "$STEAMCMD_DIR/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" >/dev/null 2>&1 \
               && print_ok "64-bit Steam library copied" || print_warn "Failed to copy 64-bit library"
@@ -592,14 +593,14 @@ scripts:
       fi
       print_ok "Setup complete"
       echo "${BLUE}└─${NC}"
-      
+
       # ----------------------------
       # ARK: Survival Ascended - Game-specific Hooks
       # ----------------------------
       echo ""
       echo "${BLUE}┌─ ${CYAN}${BOLD}ARK:SA Post-Install Steps${NC}"
       copy_game_libs
-      
+
       # Remove large, unnecessary intro movie files to save disk space
       if [[ -d "$HOME/ShooterGame/Content/Movies" ]]; then
           print_step "Removing intro movies to save disk space..."
@@ -608,7 +609,7 @@ scripts:
       else
           print_step "Movies directory not found, skipping"
       fi
-      
+
       # Create log directory and seed the log file so tail -F works immediately on first start
       print_step "Seeding ShooterGame log file..."
       mkdir -p "$HOME/ShooterGame/Saved/Logs"
@@ -618,15 +619,15 @@ scripts:
       else
           print_ok "ShooterGame.log already exists"
       fi
-      
+
       # Ensure config directories exist so the panel can write GameUserSettings.ini
       print_step "Creating config directories..."
       mkdir -p "$HOME/ShooterGame/Saved/Config/WindowsServer"
       print_ok "Config directories ready"
-      
+
       print_ok "Post-install steps completed"
       echo "${BLUE}└─${NC}"
-      
+
       # ----------------------------
       # Post-Installation Verification
       # ----------------------------
@@ -636,20 +637,20 @@ scripts:
       [[ -f "$HOME/.steam/sdk32/steamclient.so" ]] && steam_files_found=$((steam_files_found + 1))
       [[ -f "$HOME/.steam/sdk64/steamclient.so" ]] && steam_files_found=$((steam_files_found + 1))
       [[ "$steam_files_found" -ge 2 ]] && print_ok "Steam libraries installed" || print_warn "Steam libraries incomplete"
-      
+
       if [[ -f "$HOME/ShooterGame/Binaries/Win64/ArkAscendedServer.exe" ]]; then
           print_ok "ArkAscendedServer.exe found"
       else
           print_warn "ArkAscendedServer.exe not found — check installation"
       fi
-      
+
       [[ -f "$HOME/ShooterGame/Saved/Logs/ShooterGame.log" ]] \
           && print_ok "ShooterGame.log ready" || print_warn "ShooterGame.log missing"
-      
+
       [[ -f "$STEAMCMD_DIR/steamcmd.sh" ]] && print_ok "SteamCMD present" || print_warn "SteamCMD not found"
       print_ok "Verification completed"
       echo "${BLUE}└─${NC}"
-      
+
       # ----------------------------
       # Cleanup
       # ----------------------------
@@ -658,7 +659,7 @@ scripts:
       rm -f /tmp/steamcmd.tar.gz /tmp/steam_output.log
       print_ok "Cleanup complete"
       echo "${BLUE}└─${NC}"
-      
+
       # ----------------------------
       # Done
       # ----------------------------
@@ -671,9 +672,8 @@ scripts:
       printf "${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\n" "https://dsc.gg/goover"
       echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
       echo ""
-      
+
       exit 0
-      
     container: 'ghcr.io/goover/installers:debian'
     entrypoint: bash
 variables:

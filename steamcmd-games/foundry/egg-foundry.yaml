@@ -137,6 +137,8 @@ scripts:
           mkdir -p /mnt/server/steamcmd /mnt/server/steamapps
           cd /mnt/server/steamcmd
 
+          # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+          ./steamcmd.sh +quit >/dev/null 2>&1 || true
           run_or_fail "Download SteamCMD" curl -sSL -o steamcmd.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           run_or_fail "Extract SteamCMD" tar -xzf steamcmd.tar.gz
 

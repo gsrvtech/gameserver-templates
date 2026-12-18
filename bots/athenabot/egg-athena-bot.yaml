@@ -75,7 +75,7 @@ scripts:
       print_header() {
           echo -e "$LINE"
           echo -e "${YELLOW}${APPNAME} Installscript${NC}"
-          echo -e "${YELLOW}Egg by gOOvER (https://discord.goover.dev) | License: AGPLv3${NC}"
+          echo -e "${YELLOW}Egg by gOOvER (https://dsc.gg/goover) | License: AGPLv3${NC}"
           echo -e "$LINE"
       }
 

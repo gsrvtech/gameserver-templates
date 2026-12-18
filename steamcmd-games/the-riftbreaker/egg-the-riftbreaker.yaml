@@ -99,6 +99,8 @@ scripts:
       print_section "Downloading The Riftbreaker Server (App 4114030)"
       print_step "Fetching Windows depot metadata and installing server files..."
       cd "$steamcmd"
+      # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+      ./steamcmd.sh +quit >/dev/null 2>&1 || true
       # Explicitly request this app's details before installation. A cold cache
       # can lack its Windows depot metadata even after the bulk app-info refresh.
       timeout 900 ./steamcmd.sh \

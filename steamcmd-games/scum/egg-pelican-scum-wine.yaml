@@ -72,6 +72,8 @@ scripts:
           mkdir -p /mnt/server/steamapps # Fix steamcmd disk write error when this folder is missing
           cd /mnt/server/steamcmd
 
+          # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+          ./steamcmd.sh +quit >/dev/null 2>&1 || true
           ## install game using steamcmd
           echo -e "${BLUE}-------------------------------------------------${NC}"
           echo -e "${YELLOW}install game using steamcmd. please wait...${NC}"

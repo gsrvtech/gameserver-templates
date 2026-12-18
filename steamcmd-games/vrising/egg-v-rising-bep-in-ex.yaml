@@ -86,6 +86,7 @@ scripts:
       # Install game server using SteamCMD
       echo -e "${YELLOW}install V Rising with SteamCMD${NC}"
 
+      ./steamcmd.sh +quit >/dev/null 2>&1 || true
       ./steamcmd.sh +force_install_dir $HOME +login anonymous $( [[ "${WINDOWS_INSTALL}" == "1" ]] && printf %s '+@sSteamCmdForcePlatformType windows' ) +app_update ${SRCDS_APPID} $( [[ "${VALIDATE}" == "1" || "${VALIDATE}" == "true" ]] && printf %s 'validate' ) +quit
 
       # Set up 32 and 64 bit libraries

@@ -131,6 +131,8 @@ scripts:
       print_step "Installing Rust Dedicated Server..."
       cd /mnt/server/steamcmd
 
+      # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+      ./steamcmd.sh +quit >/dev/null 2>&1 || true
       declare -a steam_cmd=(
           "./steamcmd.sh"
           "+force_install_dir" "/mnt/server"

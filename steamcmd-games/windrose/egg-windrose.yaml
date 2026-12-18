@@ -72,6 +72,8 @@ scripts:
       mkdir -p /mnt/server/steamapps
       cd /mnt/server/steamcmd
 
+      # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+      ./steamcmd.sh +quit >/dev/null 2>&1 || true
       ## install game using steamcmd (Windows dedicated server)
       echo -e "${BLUE}-------------------------------------------------${NC}"
       echo -e "${YELLOW}Downloading Windrose via SteamCMD (Windows platform)...${NC}"

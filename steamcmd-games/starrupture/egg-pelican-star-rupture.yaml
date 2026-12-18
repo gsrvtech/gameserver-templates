@@ -689,8 +689,6 @@ scripts:
           rm -f /tmp/steamcmd.tar.gz /tmp/depotdownloader.zip /tmp/steam_output.log
           
           # Clean up any leftover processes
-          pkill -f "steamcmd" 2>/dev/null || true
-          pkill -f "DepotDownloader" 2>/dev/null || true
           
           # Clear sensitive variables
           unset STEAM_PASS STEAM_AUTH
@@ -916,6 +914,8 @@ scripts:
 
           cd "$STEAMCMD_DIR"
 
+          # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
+          ./steamcmd.sh +quit >/dev/null 2>&1 || true
           # Build SteamCMD command array
           declare -a steam_cmd=(
               "./steamcmd.sh"
