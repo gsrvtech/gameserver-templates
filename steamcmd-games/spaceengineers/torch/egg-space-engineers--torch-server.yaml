@@ -52,7 +52,7 @@ scripts:
       # ------------------------------------------------
       # Generic Installscript Template for Pelican Eggs (Linux)
       # License: AGPLv3
-      # Author: gOOvER (https://discord.goover.dev)
+      # Author: gOOvER (https://dsc.gg/goover)
       # Donate: https://donate.goover.dev
       # ------------------------------------------------
 
@@ -82,9 +82,9 @@ scripts:
       # ----------------------------
       # Locale Setup to suppress warnings
       # ----------------------------
-      export LANG=en_US.UTF-8
-      export LANGUAGE=en_US:en
-      export LC_ALL=en_US.UTF-8
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
 
       # ----------------------------
       # Logging Setup
@@ -136,7 +136,7 @@ scripts:
       # ----------------------------
       # Start Script Output
       # ----------------------------
-      clear
+      clear 2>/dev/null || true
       log_info "$LINE"
       log_info "${YELLOW}$GAME_NAME Installscript${NC}"
       log_info "$LINE"
@@ -275,7 +275,7 @@ variables:
     name: 'Enable Remote API'
     description: 'Enable Remote API'
     env_variable: REMOTEAPI_ENABLE
-    default_value: false
+    default_value: 'false'
     user_viewable: true
     user_editable: true
     rules:
@@ -299,7 +299,7 @@ variables:
     name: 'Enable Saving'
     description: ''
     env_variable: SAVE_ENABLED
-    default_value: true
+    default_value: 'true'
     user_viewable: true
     user_editable: true
     rules:

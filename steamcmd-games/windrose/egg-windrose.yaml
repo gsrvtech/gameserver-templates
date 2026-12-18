@@ -39,7 +39,7 @@ scripts:
       #!/bin/bash
       # THIS EGG IS LICENCED UNDER AGPLv3
       #
-      clear
+      clear 2>/dev/null || true
       RED='\033[0;31m'
       GREEN='\033[0;32m'
       YELLOW='\033[1;33m'
@@ -48,7 +48,7 @@ scripts:
 
       echo -e "${BLUE}-------------------------------------------------${NC}"
       echo -e "${YELLOW}Windrose Dedicated Server Installscript (Proton)${NC}"
-      echo -e "${YELLOW}Egg by gOOvER (https://discord.goover.dev) | License: AGPLv3${NC}"
+      echo -e "${YELLOW}Egg by gOOvER (https://dsc.gg/goover) | License: AGPLv3${NC}"
       echo -e "${BLUE}-------------------------------------------------${NC}"
 
       mkdir -p "$HOME"

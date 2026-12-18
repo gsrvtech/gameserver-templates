@@ -39,7 +39,7 @@ scripts:
       # ------------------------------------------------
       # ARK: Survival Ascended - Install Script
       # License: AGPLv3
-      # Author: gOOvER (https://discord.goover.dev)
+      # Author: gOOvER (https://dsc.gg/goover)
       # Donate: https://donate.goover.dev
       # ------------------------------------------------
       
@@ -93,9 +93,9 @@ scripts:
       # ----------------------------
       # Locale Setup to suppress warnings
       # ----------------------------
-      export LANG=en_US.UTF-8
-      export LANGUAGE=en_US:en
-      export LC_ALL=en_US.UTF-8
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
       
       # ----------------------------
       # Logging Setup
@@ -474,7 +474,7 @@ scripts:
       # ----------------------------
       # Start Script Output
       # ----------------------------
-      clear
+      clear 2>/dev/null || true
       echo ""
       echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
       printf "${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\n" "" "GAME INSTALLATION" ""
@@ -668,7 +668,7 @@ scripts:
       echo "${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}"
       printf "${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\n" "${GAME_NAME} successfully installed"
       printf "${BLUE}║${NC}  Log: %-57s${BLUE}║${NC}\n" "$INSTALL_LOG"
-      printf "${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\n" "https://discord.goover.dev"
+      printf "${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\n" "https://dsc.gg/goover"
       echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
       echo ""
       

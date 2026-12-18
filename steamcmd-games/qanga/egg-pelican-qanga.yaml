@@ -28,7 +28,7 @@ scripts:
       #!/bin/bash
       # steamcmd Base Installation Script
       #
-      clear
+      clear 2>/dev/null || true
       RED='\033[0;31m'
       GREEN='\033[0;32m'
       YELLOW='\033[1;33m'
@@ -37,7 +37,7 @@ scripts:
 
       echo -e "${BLUE}-------------------------------------------------${NC}"
       echo -e "${YELLOW}Qanga Installscript${NC}"
-      echo -e "${YELLOW}Egg by gOOvER | https://discord.goover.dev${NC}"
+      echo -e "${YELLOW}Egg by gOOvER | https://dsc.gg/goover${NC}"
       echo -e "${YELLOW}Egg released under AGPL Licence${NC}"
       echo -e "${BLUE}-------------------------------------------------${NC}"
 
@@ -164,7 +164,7 @@ variables:
   rules:
   - required
   - integer
-  - 'between:1024,65536'
+  - 'between:1024,65535'
   sort: 1
 - name: '[STEAM] STEAM SDK'
   description: dont change this

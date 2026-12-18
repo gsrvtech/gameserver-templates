@@ -57,7 +57,7 @@ scripts:
       ## License: MIT License
       ## Image to install with is 'ghcr.io/goover/installers:debian'
 
-      clear
+      clear 2>/dev/null || true
       RED='\033[0;31m'
       GREEN='\033[0;32m'
       YELLOW='\033[1;33m'
@@ -244,7 +244,7 @@ variables:
   rules:
   - required
   - integer
-  - 'between:1024,65536'
+  - 'between:1024,65535'
   sort: 1
 - name: 'Automatic Updates'
   description: 'Keep the server up-to-date on startup.'
@@ -412,7 +412,7 @@ variables:
   rules:
   - required
   - integer
-  - 'between:1024,65536'
+  - 'between:1024,65535'
   sort: 17
 - name: '[Advanced] Secure Server'
   description: '(true or false)'

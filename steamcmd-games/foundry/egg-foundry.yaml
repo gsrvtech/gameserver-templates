@@ -72,10 +72,10 @@ scripts:
 
       # --- Header ---
       print_header() {
-          clear
+          clear 2>/dev/null || true
           echo "${BLUE}----------------------------------------------------------------${NC}"
           echo "${YELLOW}${GAMENAME} Installation Script${NC}"
-          echo "${YELLOW}Egg by gOOvER (https://discord.goover.dev) | License: AGPLv3${NC}"
+          echo "${YELLOW}Egg by gOOvER (https://dsc.gg/goover) | License: AGPLv3${NC}"
           echo "${YELLOW}This EGG is Licenced under AGPLv3${NC}"
           echo "${BLUE}----------------------------------------------------------------${NC}"
       }
@@ -221,7 +221,7 @@ variables:
     name: '[SERVER] Pause Server When Empty'
     description: 'Will the server pause when nobody is connected.'
     env_variable: PAUSE_SERVER
-    default_value: true
+    default_value: 'true'
     user_viewable: true
     user_editable: true
     rules:
@@ -268,7 +268,7 @@ variables:
     name: '[SERVER] Server Public'
     description: 'Sets whether the server is listed on the Steam server browser.'
     env_variable: PUBLIC_SERVER
-    default_value: true
+    default_value: 'true'
     user_viewable: true
     user_editable: true
     rules:
@@ -300,7 +300,7 @@ variables:
     rules:
       - required
       - integer
-      - 'between:1024,65536'
+      - 'between:1024,65535'
     sort: 7
   -
     name: '[STEAM] Steam App ID'

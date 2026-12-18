@@ -46,7 +46,7 @@ scripts:
       # ------------------------------------------------
       # Generic Installscript Template for Pelican Eggs (Linux)
       # License: AGPLv3
-      # Author: gOOvER (https://discord.goover.dev)
+      # Author: gOOvER (https://dsc.gg/goover)
       # Donate: https://donate.goover.dev
       # ------------------------------------------------
 
@@ -111,9 +111,9 @@ scripts:
       # ----------------------------
       # Locale Setup to suppress warnings
       # ----------------------------
-      export LANG=en_US.UTF-8
-      export LANGUAGE=en_US:en
-      export LC_ALL=en_US.UTF-8
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
 
       # ----------------------------
       # Logging Setup
@@ -986,7 +986,7 @@ scripts:
       # ----------------------------
       # Start Script Output
       # ----------------------------
-      clear
+      clear 2>/dev/null || true
       echo ""
       echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
       # "GAME INSTALLATION" = 17 chars, (64-17)/2 = 23 left, 24 right
@@ -1447,7 +1447,7 @@ variables:
       if set to true when the session is open, the world is also updating, even without players, if set to
       false, the world loads when the first player joins and the world unloads when the last player leaves
     env_variable: KEEP_ALIVE
-    default_value: false
+    default_value: 'false'
     user_viewable: true
     user_editable: true
     rules:
@@ -1465,7 +1465,7 @@ variables:
     rules:
       - required
       - integer
-      - 'between:1024,65536'
+      - 'between:1024,65535'
   -
     sort: 2
     name: '[SERVER] Save ID'

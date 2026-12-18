@@ -41,7 +41,7 @@ scripts:
       # ------------------------------------------------
       # Generic Installscript Template for Pelican Eggs (Linux)
       # License: AGPLv3
-      # Author: gOOvER (https://discord.goover.dev)
+      # Author: gOOvER (https://dsc.gg/goover)
       # Donate: https://donate.goover.dev
       # ------------------------------------------------
 
@@ -73,9 +73,9 @@ scripts:
       # ----------------------------
       # Locale Setup to suppress warnings
       # ----------------------------
-      export LANG=en_US.UTF-8
-      export LANGUAGE=en_US:en
-      export LC_ALL=en_US.UTF-8
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
 
       # ----------------------------
       # Logging Setup
@@ -771,7 +771,7 @@ scripts:
       # ----------------------------
       # Start Script Output
       # ----------------------------
-      clear
+      clear 2>/dev/null || true
       echo ""
       echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
       # "GAME INSTALLATION" = 17 chars, (64-17)/2 = 23 left, 24 right
@@ -1134,7 +1134,7 @@ variables:
     name: '[SERVER] Load saved Game'
     description: 'true → Loads an existing save; false → Skips loading saved data'
     env_variable: LOAD_SAVE
-    default_value: true
+    default_value: 'true'
     user_viewable: true
     user_editable: true
     rules:
@@ -1181,7 +1181,7 @@ variables:
       true → Forces creation of a new world; false → Prevents new save creation; !!!! Only set this to
       true once when creating a new world !!!!
     env_variable: START_NEW
-    default_value: false
+    default_value: 'false'
     user_viewable: true
     user_editable: true
     rules:

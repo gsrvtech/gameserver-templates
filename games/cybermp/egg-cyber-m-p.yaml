@@ -28,7 +28,7 @@ scripts:
       # ------------------------------------------------
       # Installscript for CyberMP (Pelican Egg - Linux)
       # License: AGPLv3
-      # Author: gOOvER (https://discord.goover.dev)
+      # Author: gOOvER (https://dsc.gg/goover)
       # Donate: https://donate.goover.dev
       # ------------------------------------------------
 
@@ -49,9 +49,9 @@ scripts:
       # ----------------------------
       # Locale Setup
       # ----------------------------
-      export LANG=en_US.UTF-8
-      export LANGUAGE=en_US:en
-      export LC_ALL=en_US.UTF-8
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
 
       # ----------------------------
       # Logging & Colors

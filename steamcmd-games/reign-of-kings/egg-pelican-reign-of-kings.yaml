@@ -35,7 +35,7 @@ scripts:
       #!/bin/bash
       # THIS EGG IS LICENCED UNDER AGPLv3
       #
-      clear
+      clear 2>/dev/null || true
       RED='\033[0;31m'
       GREEN='\033[0;32m'
       YELLOW='\033[1;33m'
@@ -231,7 +231,7 @@ variables:
   rules:
   - required
   - integer
-  - 'between:1024,65536'
+  - 'between:1024,65535'
   sort: null
 - name: '[WINE] WINEDEBUG'
   description: ''
