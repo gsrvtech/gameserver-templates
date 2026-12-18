@@ -51,7 +51,8 @@ scripts:
       echo -e "${YELLOW}Egg by gOOvER (https://discord.goover.dev) | License: AGPLv3${NC}"
       echo -e "${BLUE}-------------------------------------------------${NC}"
 
-      chown -R root:root /mnt
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
       export HOME=/mnt/server
 
       ## Windrose dedicated server supports anonymous Steam login

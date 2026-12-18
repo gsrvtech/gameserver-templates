@@ -42,7 +42,8 @@ scripts:
       echo -e "${BLUE}-------------------------------------------------${NC}"
 
       # Setup
-      chown -R root:root /mnt
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
       export HOME=/mnt/server
 
       ## download and install steamcmd

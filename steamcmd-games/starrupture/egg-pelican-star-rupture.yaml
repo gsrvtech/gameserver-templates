@@ -53,8 +53,9 @@ scripts:
       HOME=/mnt/server
       export HOME
 
-      # Ensure /mnt is owned by root
-      chown -R root:root /mnt
+      # Ensure /mnt/server exists (never touch read-only /mnt/install)
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
 
       GAME_NAME="StarRupture"   # <--- name of the game (internal placeholder)
       CONFIG_INIT=1

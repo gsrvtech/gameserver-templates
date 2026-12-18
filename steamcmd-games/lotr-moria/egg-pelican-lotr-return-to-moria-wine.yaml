@@ -50,7 +50,8 @@ scripts:
       echo -e "${BLUE}-------------------------------------------------${NC}"
 
       # Setup Envs
-      chown -R root:root /mnt
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
       export HOME=/mnt/server
 
       ## check is steamuser is set

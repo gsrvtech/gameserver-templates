@@ -96,7 +96,8 @@ scripts:
 
       HOME=/mnt/server
       export HOME
-      chown -R root:root /mnt
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
 
       # ----------------------------
       # Steam Credentials

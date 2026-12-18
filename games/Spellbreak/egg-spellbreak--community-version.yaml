@@ -33,7 +33,8 @@ scripts:
       YELLOW='\033[1;33m'
       BLUE='\033[0;34m'
       NC='\033[0m'
-      chown -R root:root /mnt
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
       export HOME=/mnt/server
 
       echo -e "${BLUE}-------------------------------------------------${NC}"

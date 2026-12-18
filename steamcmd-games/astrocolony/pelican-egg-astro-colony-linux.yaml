@@ -83,7 +83,8 @@ scripts:
 
       # SteamCMD fails otherwise for some reason, even running as root.
       # This is changed at the end of the install process anyways.
-      chown -R root:root /mnt
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
       export HOME=/mnt/server
       echo -e "${GREEN}..done..${NC}"
 

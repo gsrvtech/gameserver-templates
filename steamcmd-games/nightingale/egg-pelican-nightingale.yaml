@@ -91,7 +91,8 @@ scripts:
       echo -e "${BLUE}──────────────────────────────────────────────────────────────${NC}"
       echo -e "${YELLOW}Step 4: Setting permissions...${NC}"
       echo -e "${BLUE}──────────────────────────────────────────────────────────────${NC}"
-      chown -R root:root /mnt
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
       echo -e "${GREEN}Permissions set.${NC}"
 
       echo -e "${BLUE}──────────────────────────────────────────────────────────────${NC}"

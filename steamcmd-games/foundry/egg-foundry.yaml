@@ -86,7 +86,8 @@ scripts:
       DEPOTDOWNLOADER=0
 
       mkdir -p /mnt/server
-      chown -R root:root /mnt
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
       export HOME=/mnt/server
 
       STEAM_USER="${STEAM_USER:-anonymous}"
