@@ -56,19 +56,22 @@ scripts:
       # ------------------------------------------------
 
       set -euo pipefail
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
 
       # ----------------------------
       # Colors via tput (with fallback to basic ANSI)
       # ----------------------------
       if tput setaf 1 >/dev/null 2>&1; then
-          RED=$(tput setaf 1)
-          GREEN=$(tput setaf 2)
-          YELLOW=$(tput setaf 3)
-          BLUE=$(tput setaf 4)
-          CYAN=$(tput setaf 6)
-          WHITE=$(tput setaf 7)
-          BOLD=$(tput bold)
-          NC=$(tput sgr0)
+          RED=$(tput setaf 1 2>/dev/null || echo "")
+          GREEN=$(tput setaf 2 2>/dev/null || echo "")
+          YELLOW=$(tput setaf 3 2>/dev/null || echo "")
+          BLUE=$(tput setaf 4 2>/dev/null || echo "")
+          CYAN=$(tput setaf 6 2>/dev/null || echo "")
+          WHITE=$(tput setaf 7 2>/dev/null || echo "")
+          BOLD=$(tput bold 2>/dev/null || echo "")
+          NC=$(tput sgr0 2>/dev/null || echo "")
       else
           RED='\033[0;31m'
           GREEN='\033[0;32m'

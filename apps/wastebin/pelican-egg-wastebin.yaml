@@ -25,45 +25,86 @@ scripts:
   installation:
     script: |-
       #!/bin/bash
-      # steamcmd Base Installation Script
-      #
+      # ------------------------------------------------
+      # Wastebin Install Script (Pelican / Pterodactyl)
+      # License: AGPLv3
+      # Author: gOOvER (https://dsc.gg/goover)
+      # Donate: https://donate.goover.dev
+      # ------------------------------------------------
+
+      set -euo pipefail
+
+      export HOME="/mnt/server"
+      export DEBIAN_FRONTEND=noninteractive
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
+
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
+      cd "$HOME"
+
+      INSTALL_LOG="$HOME/Wastebin_install.log"
+      : > "$INSTALL_LOG"
+
+      RED=$(tput setaf 1 2>/dev/null || echo "")
+      GREEN=$(tput setaf 2 2>/dev/null || echo "")
+      YELLOW=$(tput setaf 3 2>/dev/null || echo "")
+      BLUE=$(tput setaf 4 2>/dev/null || echo "")
+      CYAN=$(tput setaf 6 2>/dev/null || echo "")
+      WHITE=$(tput setaf 7 2>/dev/null || echo "")
+      BOLD=$(tput bold 2>/dev/null || echo "")
+      NC=$(tput sgr0 2>/dev/null || echo "")
+
+      print_step()  { echo "${BLUE}│${NC}  ${CYAN}→${NC} $*";  echo "$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*"  >> "$INSTALL_LOG"; }
+      print_ok()    { echo "${BLUE}│${NC}  ${GREEN}✓${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [OK] $*"    >> "$INSTALL_LOG"; }
+      print_warn()  { echo "${BLUE}│${NC}  ${YELLOW}⚠${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*" >> "$INSTALL_LOG"; }
+      print_error() { echo "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2; echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*" >> "$INSTALL_LOG"; }
+
       clear 2>/dev/null || true
-      RED='\033[0;31m'
-      GREEN='\033[0;32m'
-      YELLOW='\033[1;33m'
-      BLUE='\033[0;34m'
-      NC='\033[0m'
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%24s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\n" "" "APP INSTALLATION" ""
+      printf "${BLUE}║${NC}%28s${WHITE}%s${NC}%28s${BLUE}║${NC}\n" "" "Wastebin" ""
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
 
-      echo -e "${BLUE}-------------------------------------------------${NC}"
-      echo -e "${YELLOW}Wastebin Installscript${NC}"
-      echo -e "${YELLOW}Egg by gOOvER | https://dsc.gg/goover${NC}"
-      echo -e "${RED}Egg is licensed under AGPLv3${NC}"
-      echo -e "${BLUE}-------------------------------------------------${NC}"
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}"
+      print_step "Installing curl and jq..."
+      apt-get update -yqq >> "$INSTALL_LOG" 2>&1
+      apt-get install -yqq --no-install-recommends curl jq ca-certificates >> "$INSTALL_LOG" 2>&1
+      print_ok "Dependencies ready"
+      echo "${BLUE}└─${NC}"
+      echo ""
 
-      apt update
-      apt install -y curl jq
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Downloading Wastebin${NC}"
+      rm -f "$HOME/wastebin" "$HOME/LICENSE" "$HOME/README.md"
+      print_step "Resolving latest GitHub release..."
+      VERSION=$(curl -fsSI https://github.com/matze/wastebin/releases/latest | awk -F '/' '/^[Ll]ocation:/ {gsub(/\r/, "", $NF); print $NF}')
+      print_ok "Latest version: ${VERSION}"
+      print_step "Downloading wastebin archive..."
+      curl -fsSL -o /tmp/waste.tar.zst "https://github.com/matze/wastebin/releases/download/${VERSION}/wastebin_${VERSION}_x86_64-unknown-linux-musl.tar.zst" >> "$INSTALL_LOG" 2>&1
+      print_step "Extracting archive..."
+      if command -v 7zz >/dev/null 2>&1; then
+          7zz x /tmp/waste.tar.zst -o/tmp -aoa >> "$INSTALL_LOG" 2>&1
+          tar -xf /tmp/waste.tar -C "$HOME" >> "$INSTALL_LOG" 2>&1 || mv -f /tmp/wastebin "$HOME/wastebin"
+      else
+          tar --zstd -xf /tmp/waste.tar.zst -C "$HOME" >> "$INSTALL_LOG" 2>&1
+      fi
+      rm -f /tmp/waste.tar.zst /tmp/waste.tar
+      chmod +x "$HOME/wastebin"
+      print_ok "Wastebin extracted and marked executable"
+      echo "${BLUE}└─${NC}"
 
-      cd /mnt/server
-      rm -f wastebin
-      rm -f LICENSE
-      rm -f README.md
-
-      VERSION=$(curl -I https://github.com/matze/wastebin/releases/latest | awk -F '/' '/^location/ {print  substr($NF, 1, length($NF)-1)}')
-      curl -sSL -o waste.tar.zst https://github.com/matze/wastebin/releases/download/${VERSION}/wastebin_${VERSION}_x86_64-unknown-linux-musl.tar.zst
-
-      echo -e "${BLUE}-------------------------------------------------${NC}"
-      echo -e "${GREEN}ignore output...${NC}"
-      echo -e "${BLUE}-------------------------------------------------${NC}"
-
-      7zz x waste.tar.zst -aoa
-      rm -f waste.tar.zst
-
-      chmod +x wastebin
-
-      ## install end
-      echo -e "${BLUE}-------------------------------------------------${NC}"
-      echo -e "${GREEN}Installation completed...${NC}"
-      echo -e "${BLUE}-------------------------------------------------${NC}"
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\n" "" "INSTALLATION COMPLETED" ""
+      echo "${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}"
+      printf "${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\n" "Wastebin successfully installed"
+      printf "${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\n" "https://dsc.gg/goover"
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
+      exit 0
     container: 'ghcr.io/goover/installers:debian'
     entrypoint: bash
 variables:

@@ -53,6 +53,9 @@ scripts:
       # ------------------------------------------------
 
       set -euo pipefail
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
 
       RED=$(tput setaf 1 2>/dev/null || printf '\033[0;31m')
       GREEN=$(tput setaf 2 2>/dev/null || printf '\033[0;32m')

@@ -25,40 +25,87 @@ scripts:
   installation:
     script: |-
       #!/bin/bash
-      # THIS EGG IS LICENCED UNDER AGPLv3
-      #
-      clear 2>/dev/null || true
-      RED='\033[0;31m'
-      GREEN='\033[0;32m'
-      YELLOW='\033[1;33m'
-      BLUE='\033[0;34m'
-      NC='\033[0m'
+      # ------------------------------------------------
+      # Spellbreak Community Version Install Script (Pelican / Pterodactyl)
+      # License: AGPLv3
+      # Author: gOOvER (https://dsc.gg/goover)
+      # Donate: https://donate.goover.dev
+      # ------------------------------------------------
+
+      set -euo pipefail
+
+      export HOME="/mnt/server"
+      export DEBIAN_FRONTEND=noninteractive
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
+
       mkdir -p "$HOME"
       chown -R root:root "$HOME" 2>/dev/null || true
-      export HOME=/mnt/server
+      cd "$HOME"
 
-      echo -e "${BLUE}-------------------------------------------------${NC}"
-      echo -e "${YELLOW}Spellbreak Installscript${NC}"
-      echo -e "${YELLOW}Egg by gOOvER (https://dicord.goover.dev) | Licence: AGPLv3${NC}"
-      echo -e "${RED}Donations: (https://donate.goover.dev)${NC}"
-      echo -e "${BLUE}-------------------------------------------------${NC}"
+      INSTALL_LOG="$HOME/Spellbreak_install.log"
+      : > "$INSTALL_LOG"
 
-      cd $HOME
-      echo -e "${BLUE}-------------------------------------------------${NC}"
-      echo -e "${YELLOW}download Spellbreak. please wait...${NC}"
-      echo -e "${BLUE}-------------------------------------------------${NC}"
+      RED=$(tput setaf 1 2>/dev/null || echo "")
+      GREEN=$(tput setaf 2 2>/dev/null || echo "")
+      YELLOW=$(tput setaf 3 2>/dev/null || echo "")
+      BLUE=$(tput setaf 4 2>/dev/null || echo "")
+      CYAN=$(tput setaf 6 2>/dev/null || echo "")
+      WHITE=$(tput setaf 7 2>/dev/null || echo "")
+      BOLD=$(tput bold 2>/dev/null || echo "")
+      NC=$(tput sgr0 2>/dev/null || echo "")
 
-      itch-dl https://sbcommunity.itch.io/spellbreak-community-version --filter-files-regex "^spellbreak.*server.*windows\.zip$" --api-key ${API_KEY}
-      mv $HOME/sbcommunity/spellbreak-community-version/files/spellbreak-community-version-server-windows.zip $HOME
-      unzip -o spellbreak-community-version-server-windows.zip
-      rm -fr $HOME/sbcommunity
-      rm -fr $HOME/spellbreak-community-version-server-windows.zip
+      print_step()  { echo "${BLUE}│${NC}  ${CYAN}→${NC} $*";  echo "$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*"  >> "$INSTALL_LOG"; }
+      print_ok()    { echo "${BLUE}│${NC}  ${GREEN}✓${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [OK] $*"    >> "$INSTALL_LOG"; }
+      print_warn()  { echo "${BLUE}│${NC}  ${YELLOW}⚠${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*" >> "$INSTALL_LOG"; }
+      print_error() { echo "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2; echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*" >> "$INSTALL_LOG"; }
 
-      ## install end
-      echo -e "${BLUE}-------------------------------------------------${NC}"
-      echo -e "${GREEN}Installation completed...${NC}"
-      echo -e "${BLUE}-------------------------------------------------${NC}"
-      exit 1
+      clear 2>/dev/null || true
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\n" "" "GAME INSTALLATION" ""
+      printf "${BLUE}║${NC}%18s${WHITE}%s${NC}%18s${BLUE}║${NC}\n" "" "Spellbreak Community Version" ""
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
+
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Pre-flight Checks${NC}"
+      if [[ -z "${API_KEY:-}" ]]; then
+          print_error "API_KEY is missing in egg variables (itch.io API key required)"
+          echo "${BLUE}└─${NC}"
+          exit 1
+      fi
+      print_ok "itch.io API key provided"
+      echo "${BLUE}└─${NC}"
+      echo ""
+
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Downloading Spellbreak Server${NC}"
+      print_step "Downloading via itch-dl (this may take a few minutes)..."
+      itch-dl https://sbcommunity.itch.io/spellbreak-community-version     --filter-files-regex "^spellbreak.*server.*windows\.zip$"     --api-key "${API_KEY}" >> "$INSTALL_LOG" 2>&1
+      print_ok "Download finished"
+
+      print_step "Extracting server archive..."
+      ZIP_FILE="$HOME/sbcommunity/spellbreak-community-version/files/spellbreak-community-version-server-windows.zip"
+      if [[ ! -f "$ZIP_FILE" ]]; then
+          print_error "Downloaded archive not found at ${ZIP_FILE}"
+          echo "${BLUE}└─${NC}"
+          exit 1
+      fi
+      mv -f "$ZIP_FILE" "$HOME/spellbreak-community-version-server-windows.zip"
+      unzip -o "$HOME/spellbreak-community-version-server-windows.zip" -d "$HOME" >> "$INSTALL_LOG" 2>&1
+      rm -rf "$HOME/sbcommunity" "$HOME/spellbreak-community-version-server-windows.zip"
+      print_ok "Spellbreak server extracted"
+      echo "${BLUE}└─${NC}"
+
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\n" "" "INSTALLATION COMPLETED" ""
+      echo "${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}"
+      printf "${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\n" "Spellbreak Community Version successfully installed"
+      printf "${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\n" "https://dsc.gg/goover"
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
+      exit 0
     container: 'ghcr.io/goover/installers:python'
     entrypoint: bash
 variables:

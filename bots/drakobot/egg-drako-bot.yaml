@@ -31,114 +31,109 @@ scripts:
   installation:
     script: |
       #!/bin/bash
-      # THIS EGG IS LICENSED UNDER AGPLv3
+      # ------------------------------------------------
+      # DrakoBot Install Script (Pelican / Pterodactyl)
+      # License: AGPLv3
+      # Author: gOOvER (https://dsc.gg/goover)
+      # Donate: https://donate.goover.dev
+      # ------------------------------------------------
 
       set -euo pipefail
-      IFS=$'\n\t'
 
-      # --- Non-interactive for apt ---
+      export HOME="/mnt/server"
       export DEBIAN_FRONTEND=noninteractive
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
 
-      # --- Define App Name ---
-      APPNAME="DrakoBot"
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
+      cd "$HOME"
 
-      # --- Colors ---
-      RED=$(tput setaf 1)
-      GREEN=$(tput setaf 2)
-      YELLOW=$(tput setaf 3)
-      BLUE=$(tput setaf 4)
-      NC=$(tput sgr0)
+      INSTALL_LOG="$HOME/DrakoBot_install.log"
+      : > "$INSTALL_LOG"
 
-      # --- Line separator ---
-      LINE="${BLUE}-------------------------------------------------${NC}"
+      RED=$(tput setaf 1 2>/dev/null || echo "")
+      GREEN=$(tput setaf 2 2>/dev/null || echo "")
+      YELLOW=$(tput setaf 3 2>/dev/null || echo "")
+      BLUE=$(tput setaf 4 2>/dev/null || echo "")
+      CYAN=$(tput setaf 6 2>/dev/null || echo "")
+      WHITE=$(tput setaf 7 2>/dev/null || echo "")
+      BOLD=$(tput bold 2>/dev/null || echo "")
+      NC=$(tput sgr0 2>/dev/null || echo "")
 
-      # --- Logging functions ---
-      log_info()    { echo "${BLUE}[INFO]${NC} $*"; }
-      log_warn()    { echo "${YELLOW}[WARN]${NC} $*"; }
-      log_error()   { echo "${RED}[ERROR]${NC} $*" >&2; }
-      log_success() { echo "${GREEN}[ OK ]${NC} $*"; }
+      print_step()  { echo "${BLUE}│${NC}  ${CYAN}→${NC} $*";  echo "$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*"  >> "$INSTALL_LOG"; }
+      print_ok()    { echo "${BLUE}│${NC}  ${GREEN}✓${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [OK] $*"    >> "$INSTALL_LOG"; }
+      print_warn()  { echo "${BLUE}│${NC}  ${YELLOW}⚠${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*" >> "$INSTALL_LOG"; }
+      print_error() { echo "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2; echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*" >> "$INSTALL_LOG"; }
 
-      # --- Helper for running commands safely ---
-      run_or_fail() {
-          local desc="$1"; shift
-          if "$@"; then
-              log_success "$desc"
-          else
-              log_error "$desc failed!"
-              exit 1
-          fi
-      }
+      clear 2>/dev/null || true
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%24s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\n" "" "BOT INSTALLATION" ""
+      printf "${BLUE}║${NC}%28s${WHITE}%s${NC}%28s${BLUE}║${NC}\n" "" "DrakoBot" ""
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
 
-      # --- Print header ---
-      print_header() {
-          echo -e "$LINE"
-          echo -e "${YELLOW}${APPNAME} Installscript${NC}"
-          echo -e "${YELLOW}Egg by gOOvER (https://dsc.gg/goover) | License: AGPLv3${NC}"
-          echo -e "$LINE"
-      }
+      echo "${BLUE}┌─ ${CYAN}${BOLD}System Dependencies${NC}"
+      print_step "Installing build tools, Python 3, Git, and tar..."
+      apt-get update -yqq >> "$INSTALL_LOG" 2>&1
+      apt-get install -yqq --no-install-recommends build-essential libtool python3 git tar ca-certificates >> "$INSTALL_LOG" 2>&1
+      apt-get clean && rm -rf /var/lib/apt/lists/*
+      print_ok "System dependencies installed"
+      echo "${BLUE}└─${NC}"
+      echo ""
 
-      print_header
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Node.js / npm Setup${NC}"
+      print_step "Updating npm to latest..."
+      npm install -g --force npm@latest >> "$INSTALL_LOG" 2>&1
+      print_ok "npm version: $(npm --version)"
+      echo "${BLUE}└─${NC}"
+      echo ""
 
-      # --- Ensure base folder ---
-      run_or_fail "Create /mnt/server" mkdir -p /mnt/server
-      cd /mnt/server || exit 1
-
-      # --- Install dependencies ---
-      echo -e "$LINE"
-      log_info "Installing dependencies..."
-      echo -e "$LINE"
-      run_or_fail "apt-get update" apt-get update -yqq
-      run_or_fail "Install required packages" apt-get install -yqq build-essential libtool python3 git tar
-      run_or_fail "Clean up apt cache" bash -c "apt-get clean && rm -rf /var/lib/apt/lists/*"
-
-      # --- Update npm ---
-      echo -e "$LINE"
-      log_info "Updating npm to latest..."
-      echo -e "$LINE"
-      run_or_fail "npm install -g npm@latest" npm install -g --force npm@latest
-      log_success "npm version: $(npm --version)"
-
-      # --- Backup MongoDB if exists ---
+      echo "${BLUE}┌─ ${CYAN}${BOLD}MongoDB Data Protection${NC}"
       REINSTALL=false
-      if [ -d "/mnt/server/mongodb" ]; then
-          echo -e "$LINE"
-          log_info "Backing up existing MongoDB directory..."
-          echo -e "$LINE"
-          run_or_fail "Create MongoDB backup" tar --exclude='*.tar.gz' -czf /tmp/mongodb_backup.tar.gz mongodb/
-          log_info "MongoDB backup size: $(du -h /tmp/mongodb_backup.tar.gz | cut -f1)"
+      if [[ -d "$HOME/mongodb" ]]; then
+          print_step "Backing up existing MongoDB directory..."
+          tar --exclude='*.tar.gz' -czf /tmp/mongodb_backup.tar.gz -C "$HOME" mongodb/ >> "$INSTALL_LOG" 2>&1
+          print_ok "MongoDB backup created ($(du -h /tmp/mongodb_backup.tar.gz | cut -f1))"
           REINSTALL=true
-      fi
-
-      # --- Install Node.js packages ---
-      if [ -f package-lock.json ]; then
-          echo -e "$LINE"
-          log_info "Installing Node.js dependencies (npm ci)..."
-          echo -e "$LINE"
-          run_or_fail "npm ci" npm ci --omit=dev
-      elif [ -f package.json ]; then
-          echo -e "$LINE"
-          log_info "Installing Node.js dependencies (npm install)..."
-          echo -e "$LINE"
-          run_or_fail "npm install" npm install --omit=dev
       else
-          log_warn "No package.json found, skipping Node.js dependencies"
+          mkdir -p "$HOME/mongodb"
+          print_ok "Fresh install: created /home/container/mongodb"
       fi
+      echo "${BLUE}└─${NC}"
+      echo ""
 
-      # --- Restore or fresh install ---
-      if [ "$REINSTALL" == "true" ]; then
-          echo -e "$LINE"
-          log_info "Existing MongoDB directory preserved (Backup available at /tmp/mongodb_backup.tar.gz)"
-          echo -e "$LINE"
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Node.js Dependencies${NC}"
+      if [[ -f "$HOME/package-lock.json" ]]; then
+          print_step "Installing production dependencies (npm ci)..."
+          npm ci --omit=dev >> "$INSTALL_LOG" 2>&1
+          print_ok "npm ci completed"
+      elif [[ -f "$HOME/package.json" ]]; then
+          print_step "Installing production dependencies (npm install)..."
+          npm install --omit=dev >> "$INSTALL_LOG" 2>&1
+          print_ok "npm install completed"
       else
-          echo -e "$LINE"
-          log_info "Fresh install: creating MongoDB directory"
-          echo -e "$LINE"
-          mkdir -p /mnt/server/mongodb
+          print_warn "No package.json found — upload your bot files and restart"
       fi
 
-      echo -e "$LINE"
-      log_success "Installation of ${APPNAME} completed!"
-      echo -e "$LINE"
+      if [[ "$REINSTALL" == "true" && -f /tmp/mongodb_backup.tar.gz ]]; then
+          print_step "Restoring MongoDB backup..."
+          tar -xzf /tmp/mongodb_backup.tar.gz -C "$HOME" >> "$INSTALL_LOG" 2>&1
+          rm -f /tmp/mongodb_backup.tar.gz
+          print_ok "MongoDB backup restored"
+      fi
+      echo "${BLUE}└─${NC}"
+
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\n" "" "INSTALLATION COMPLETED" ""
+      echo "${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}"
+      printf "${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\n" "DrakoBot successfully installed"
+      printf "${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\n" "https://dsc.gg/goover"
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
       exit 0
     container: 'ghcr.io/goover/installers:nodejs'
     entrypoint: bash
