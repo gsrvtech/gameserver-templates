@@ -1,0 +1,146 @@
+_comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
+meta:
+  version: PLCN_v3
+  update_url: https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/voice/ts3-manager/egg-t-s3-manager.yaml
+exported_at: '2026-12-20T15:03:26+00:00'
+name: TS3 Manager
+author: eggs@goover.dev
+uuid: f9e543c3-e8a5-4fb8-954b-f4b64c705ee3
+description: The Open Source Webinterface For TeamSpeak Servers
+icon: null
+tags: {}
+features: []
+docker_images:
+  ghcr.io/parkervcp/yolks:debian: ghcr.io/parkervcp/yolks:debian
+file_denylist: {}
+startup_commands:
+  Default: ./start_ts3-manager -p ${SERVER_PORT}
+config:
+  files: {}
+  startup:
+    done: Server listening on
+  logs: {}
+  stop: ^C
+scripts:
+  installation:
+    script: |-
+      #!/bin/bash
+      # ------------------------------------------------
+      # Install Script for TS3 Manager (Pelican Egg)
+      # License: AGPLv3
+      # Author: gOOvER (https://dsc.gg/goover)
+      # Donate: https://donate.goover.dev
+      # ------------------------------------------------
+
+      set -euo pipefail
+
+      HOME=/mnt/server
+      export HOME
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
+      export DEBIAN_FRONTEND=noninteractive
+
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
+
+      GAME_NAME="TS3 Manager"
+      SAFE_NAME="${GAME_NAME// /_}_install.log"
+      INSTALL_LOG="$HOME/$SAFE_NAME"
+      : > "$INSTALL_LOG"
+
+      RED=$(tput setaf 1 2>/dev/null || echo "")
+      GREEN=$(tput setaf 2 2>/dev/null || echo "")
+      YELLOW=$(tput setaf 3 2>/dev/null || echo "")
+      BLUE=$(tput setaf 4 2>/dev/null || echo "")
+      CYAN=$(tput setaf 6 2>/dev/null || echo "")
+      WHITE=$(tput setaf 7 2>/dev/null || echo "")
+      BOLD=$(tput bold 2>/dev/null || echo "")
+      NC=$(tput sgr0 2>/dev/null || echo "")
+
+      print_step()  { echo "${BLUE}│${NC}  ${CYAN}→${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*" >> "$INSTALL_LOG"; }
+      print_ok()    { echo "${BLUE}│${NC}  ${GREEN}✓${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [OK] $*" >> "$INSTALL_LOG"; }
+      print_warn()  { echo "${BLUE}│${NC}  ${YELLOW}⚠${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*" >> "$INSTALL_LOG"; }
+      print_error() { echo "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2; echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*" >> "$INSTALL_LOG"; }
+
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\n" "" "GAME INSTALLATION" ""
+      game_name_len=${#GAME_NAME}
+      game_left=$(( (64 - game_name_len) / 2 ))
+      game_right=$(( 64 - game_name_len - game_left ))
+      printf "${BLUE}║${NC}%*s${WHITE}%s${NC}%*s${BLUE}║${NC}\n" "$game_left" "" "${GAME_NAME}" "$game_right" ""
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
+
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}"
+      print_step "Ensuring curl, jq, unzip, tar are installed..."
+      apt-get update >> "$INSTALL_LOG" 2>&1
+      apt-get install -y --no-install-recommends curl jq unzip tar ca-certificates >> "$INSTALL_LOG" 2>&1
+      print_ok "Dependencies ready"
+      echo "${BLUE}└─${NC}"
+
+      echo ""
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Downloading TS3 Manager${NC}"
+      cd "$HOME"
+      LATEST_VERSION=$(curl -fsSL -H 'Accept: application/json' "https://github.com/${GITHUB_PACKAGE}/releases/latest" | jq -r '.tag_name')
+
+      if [[ -z "${VERSION:-}" ]] || [[ "${VERSION:-}" == "latest" ]]; then
+          DOWNLOAD_LINK="https://github.com/${GITHUB_PACKAGE}/releases/download/${LATEST_VERSION}/${MATCH}-${LATEST_VERSION}"
+      else
+          DOWNLOAD_LINK="https://github.com/${GITHUB_PACKAGE}/releases/download/v${VERSION}/${MATCH}-v${VERSION}"
+      fi
+
+      print_step "Downloading from $DOWNLOAD_LINK..."
+      curl -fsSL -o "$HOME/start_ts3-manager" "$DOWNLOAD_LINK"
+      chmod +x "$HOME/start_ts3-manager"
+      print_ok "TS3 Manager binary installed and marked executable"
+      echo "${BLUE}└─${NC}"
+
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\n" "" "INSTALLATION COMPLETED" ""
+      echo "${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}"
+      printf "${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\n" "${GAME_NAME} successfully installed"
+      printf "${BLUE}║${NC}  Log: %-57s${BLUE}║${NC}\n" "$INSTALL_LOG"
+      printf "${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\n" "https://donate.goover.dev"
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
+
+      exit 0
+    container: ghcr.io/pelican-eggs/installers:debian
+    entrypoint: bash
+variables:
+  - name: GITHUB_PACKAGE
+    description: ''
+    env_variable: GITHUB_PACKAGE
+    default_value: joni1802/ts3-manager
+    user_viewable: false
+    user_editable: false
+    rules:
+      - required
+      - string
+      - max:50
+    sort: 1
+  - name: VERSION
+    description: ''
+    env_variable: VERSION
+    default_value: latest
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - max:30
+    sort: 2
+  - name: MATCH
+    description: ''
+    env_variable: MATCH
+    default_value: ts3-manager-linux-x64
+    user_viewable: false
+    user_editable: false
+    rules:
+      - required
+      - string
+      - max:50
+    sort: 3

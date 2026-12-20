@@ -1,0 +1,152 @@
+_comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
+meta:
+  version: PLCN_v3
+  update_url: https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/apps/uptimekuma/egg-uptime-kuma.yaml
+exported_at: '2026-12-20T15:03:26+00:00'
+name: Uptime Kuma
+author: eggs@goover.dev
+description: Uptime Kuma is an easy-to-use self-hosted monitoring tool.
+icon: null
+tags: {}
+features: []
+docker_images:
+  Uptimekuma: ghcr.io/pelican-eggs/apps:uptimekuma
+file_denylist: {}
+startup_commands:
+  Default: if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == "1" ]]; then npm run setup; fi; /usr/local/bin/node /home/container/server/server.js --port={{SERVER_PORT}}
+config:
+  files: {}
+  startup:
+    done: Listening on
+  logs: {}
+  stop: ^^C
+scripts:
+  installation:
+    script: |-
+      #!/bin/bash
+      # ------------------------------------------------
+      # Install Script for Uptime Kuma (Pelican Egg)
+      # License: AGPLv3
+      # Author: gOOvER (https://dsc.gg/goover)
+      # Donate: https://donate.goover.dev
+      # ------------------------------------------------
+
+      set -euo pipefail
+
+      HOME=/mnt/server
+      export HOME
+      export LANG=C.UTF-8
+      export LANGUAGE=C.UTF-8
+      export LC_ALL=C.UTF-8
+      export DEBIAN_FRONTEND=noninteractive
+
+      mkdir -p "$HOME"
+      chown -R root:root "$HOME" 2>/dev/null || true
+
+      GAME_NAME="Uptime Kuma"
+      SAFE_NAME="${GAME_NAME// /_}_install.log"
+      INSTALL_LOG="$HOME/$SAFE_NAME"
+      : > "$INSTALL_LOG"
+
+      RED=$(tput setaf 1 2>/dev/null || echo "")
+      GREEN=$(tput setaf 2 2>/dev/null || echo "")
+      YELLOW=$(tput setaf 3 2>/dev/null || echo "")
+      BLUE=$(tput setaf 4 2>/dev/null || echo "")
+      CYAN=$(tput setaf 6 2>/dev/null || echo "")
+      WHITE=$(tput setaf 7 2>/dev/null || echo "")
+      BOLD=$(tput bold 2>/dev/null || echo "")
+      NC=$(tput sgr0 2>/dev/null || echo "")
+
+      print_step()  { echo "${BLUE}│${NC}  ${CYAN}→${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*" >> "$INSTALL_LOG"; }
+      print_ok()    { echo "${BLUE}│${NC}  ${GREEN}✓${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [OK] $*" >> "$INSTALL_LOG"; }
+      print_warn()  { echo "${BLUE}│${NC}  ${YELLOW}⚠${NC} $*"; echo "$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*" >> "$INSTALL_LOG"; }
+      print_error() { echo "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2; echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*" >> "$INSTALL_LOG"; }
+
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\n" "" "GAME INSTALLATION" ""
+      game_name_len=${#GAME_NAME}
+      game_left=$(( (64 - game_name_len) / 2 ))
+      game_right=$(( 64 - game_name_len - game_left ))
+      printf "${BLUE}║${NC}%*s${WHITE}%s${NC}%*s${BLUE}║${NC}\n" "$game_left" "" "${GAME_NAME}" "$game_right" ""
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
+
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}"
+      print_step "Installing git, curl, build tools..."
+      apt-get update >> "$INSTALL_LOG" 2>&1
+      apt-get install -y --no-install-recommends git curl jq file unzip make gcc g++ python3 ca-certificates >> "$INSTALL_LOG" 2>&1
+      print_ok "Dependencies ready"
+      echo "${BLUE}└─${NC}"
+
+      echo ""
+      echo "${BLUE}┌─ ${CYAN}${BOLD}Installing / Updating Uptime Kuma${NC}"
+      cd "$HOME"
+      git config --global --add safe.directory "$HOME"
+
+      if [[ -d "$HOME/node_modules" ]]; then
+          print_step "Cleaning old node_modules..."
+          rm -rf "$HOME/node_modules"
+          npm cache verify >> "$INSTALL_LOG" 2>&1 || true
+      fi
+
+      if [[ -d "$HOME/.git" ]]; then
+          print_step "Updating existing Uptime Kuma repository..."
+          npm run setup >> "$INSTALL_LOG" 2>&1
+          print_ok "Uptime Kuma updated"
+      else
+          print_step "Cloning Uptime Kuma repository..."
+          git clone https://github.com/louislam/uptime-kuma.git "$HOME" >> "$INSTALL_LOG" 2>&1
+          print_step "Running Uptime Kuma setup..."
+          npm run setup >> "$INSTALL_LOG" 2>&1
+          print_ok "Uptime Kuma installed"
+      fi
+
+      mkdir -p "$HOME/data"
+      if [[ ! -f "$HOME/data/kuma.db" ]] && [[ -f "$HOME/db/kuma.db" ]]; then
+          cp "$HOME/db/kuma.db" "$HOME/data/kuma.db"
+          print_ok "Initialized default kuma.db"
+      fi
+      echo "${BLUE}└─${NC}"
+
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\n" "" "INSTALLATION COMPLETED" ""
+      echo "${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}"
+      printf "${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\n" "${GAME_NAME} successfully installed"
+      printf "${BLUE}║${NC}  Log: %-57s${BLUE}║${NC}\n" "$INSTALL_LOG"
+      printf "${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\n" "https://donate.goover.dev"
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
+
+      exit 0
+    container: node:26-trixie-slim
+    entrypoint: bash
+variables:
+  - name: Auto Update
+    description: ''
+    env_variable: AUTO_UPDATE
+    default_value: '1'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - boolean
+  - name: Git Repo Address
+    description: "GitHub Repo to clone\r\n\r\nI.E. https://github.com/parkervcp/repo_name"
+    env_variable: GIT_ADDRESS
+    default_value: https://github.com/louislam/uptime-kuma
+    user_viewable: false
+    user_editable: false
+    rules:
+      - nullable
+      - string
+  - name: JS file
+    description: The file that starts the app
+    env_variable: JS_FILE
+    default_value: server/server.js
+    user_viewable: false
+    user_editable: false
+    rules:
+      - required
+      - string

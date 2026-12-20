@@ -1,0 +1,48 @@
+name: Convert Pelican Eggs (Pterodactyl & Calagopus)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/*.yaml'
+      - '**/*.yml'
+      - '.github/workflows/convert-eggs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: convert-eggs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    name: Convert Pelican YAML to Pterodactyl & Calagopus
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Convert Pelican YAML eggs
+        uses: goover-dev/egg-converter-action@v1
+        with:
+          source-dir: .
+          targets: pterodactyl,calagopus
+          output-mode: alongside
+          raw-base-url: https://raw.githubusercontent.com/${{ github.repository }}/main
+
+      - name: Commit converted Pterodactyl & Calagopus eggs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- '**/pterodactyl-egg-*.json' '**/calagopus-egg-*.json'
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(eggs): auto-convert Pelican eggs to Pterodactyl & Calagopus [skip ci]"
+            git push
+          else
+            echo "All converted eggs are already up to date."
+          fi
