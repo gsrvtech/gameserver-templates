@@ -30,10 +30,10 @@ horror, tower defense, and role-playing games.
 
 | Port | Default | Protocol | Notes |
 | --- | --- | --- | --- |
-| **Game / Query** | `26900` (`{{SERVER_PORT}}`) | TCP + UDP | Primary server connection & master list port |
-| **Steam / LiteNetLib** | `26901–26903` (`+1` to `+3`) | UDP | Required sequential UDP ports above `SERVER_PORT` |
-| **Telnet / RCON** | Extra allocation (`8081` typical) | TCP | Required for console & `rcon-cli` (`-t telnet`) shutdown |
-| **Web Dashboard** | Extra allocation (`8080` typical) | TCP | Optional, when `WEBDASHBOARD=true` |
+| **Game / Query** | free to set (`{{SERVER_PORT}}`) | TCP + UDP | Primary server connection & master list port |
+| **Steam / LiteNetLib** | `Game Port + 1` to `Game Port + 3` | UDP | Required sequential UDP ports above `SERVER_PORT` |
+| **Telnet / RCON** | free to set (extra allocation) | TCP | Required for console & `rcon-cli` (`-t telnet`) shutdown |
+| **Web Dashboard** | free to set (extra allocation) | TCP | Optional, when `WEBDASHBOARD=true` |
 
 ## Docker Images
 
@@ -60,7 +60,7 @@ horror, tower defense, and role-playing games.
 | `SRV_PW` | - | - |
 | `STEAM_APPID` | `294420` | This is the app id for 7dtd please no step on snek. |
 | `STEAM_BETAID` | - | Installs beta branch if specified. For example, latest_experimental would install the latest experimental branch release. Requires a reinstall to switch branches properly. |
-| `TELNET_PORT` | - | Extra allocated TCP port for Telnet/RCON console (`8081` typical) |
+| `TELNET_PORT` | - | Extra allocated TCP port for Telnet/RCON console (free to set) |
 | `TELNET_PW` | - | Telnet listens on a local interface by default without a password. However, you can specify a password if you wish to expose telnet. |
 | `WEB_URL` | - | Website URL for the server, will be shown in the serverbrowser as a clickable link |
 | `WEBDASHBOARD` | `false` | Enable/disable the web dashboard |
