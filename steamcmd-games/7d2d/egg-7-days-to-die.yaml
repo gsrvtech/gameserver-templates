@@ -17,7 +17,7 @@ docker_images:
   ghcr.io/goover/steamcmd:debian: ghcr.io/goover/steamcmd:debian
 file_denylist: {}
 startup_commands:
-  Default: ./7DaysToDieServer.x86_64 -configfile=serverconfig.xml -quit -batchmode -nographics -dedicated -ServerPort={{SERVER_PORT}} -ServerDisabledNetworkProtocols={{SERVER_DISABLED_NETWORK_PROTOCOLS}} -ServerName="{{SRV_NAME}}" -ServerDescription="{{SRV_DESCRIPTION}}" -ServerPassword="{{SRV_PW}}" -Region={{REGION}} -Language={{LANGUAGE}} -ServerMaxPlayerCount={{MAX_PLAYERS}} -UserDataFolder="/home/container/UserDataFolder" -GameDifficulty={{GAME_DIFFICULTY}} -GameWorld={{GAME_WORLD}} -GameName={{GAME_NAME}} -WorldGenSeed={{WORLD_SEED}} -WorldGenSize={{WORLD_SIZE}} -GameMode={{GAME_MODE}} -ServerWebsiteURL={{WEB_URL}} -WebDashboardEnabled={{WEBDASHBOARD}} -WebDashboardPort={{DASHBOARD_PORT}} -TelnetEnabled=true -TelnetPort={{TELNET_PORT}} -TelnetPassword={{TELNET_PW}} -logfile logs/latest.log & echo -e "Checking on telnet connection" && until nc -z -v -w5 127.0.0.1 {{TELNET_PORT}}; do echo "Waiting for telnet connection..."; sleep 5; done && $( [[ -z {{TELNET_PW}} ]] && printf %s "telnet -E 127.0.0.1 {{TELNET_PORT}}" || printf %s "rcon -t telnet -a 127.0.0.1:{{TELNET_PORT}} -p {{TELNET_PW}}" )
+  Default: mkdir -p logs && ./7DaysToDieServer.x86_64 -configfile=serverconfig.xml -quit -batchmode -nographics -dedicated -ServerPort={{SERVER_PORT}} -ServerDisabledNetworkProtocols={{SERVER_DISABLED_NETWORK_PROTOCOLS}} -ServerName="{{SRV_NAME}}" -ServerDescription="{{SRV_DESCRIPTION}}" -ServerPassword="{{SRV_PW}}" -Region={{REGION}} -Language="{{LANGUAGE}}" -ServerMaxPlayerCount={{MAX_PLAYERS}} -UserDataFolder="/home/container/UserDataFolder" -GameDifficulty={{GAME_DIFFICULTY}} -GameWorld="{{GAME_WORLD}}" -GameName="{{GAME_NAME}}" -WorldGenSeed="{{WORLD_SEED}}" -WorldGenSize={{WORLD_SIZE}} -GameMode={{GAME_MODE}} -ServerWebsiteURL="{{WEB_URL}}" -WebDashboardEnabled={{WEBDASHBOARD}} -WebDashboardPort={{DASHBOARD_PORT}} -TelnetEnabled=true -TelnetPort={{TELNET_PORT}} -TelnetPassword="{{TELNET_PW}}" -logfile logs/latest.log & echo "Checking on telnet connection..." && until nc -z -w5 127.0.0.1 {{TELNET_PORT}}; do echo "Waiting for telnet connection..."; sleep 5; done && if [ -z "{{TELNET_PW}}" ]; then telnet -E 127.0.0.1 {{TELNET_PORT}}; else rcon -t telnet -a 127.0.0.1:{{TELNET_PORT}} -p "{{TELNET_PW}}" --retry 3 --retry-delay 2s; fi
 config:
   files: {}
   startup:
@@ -1421,8 +1421,8 @@ variables:
   - sort: 10
     name: '[GAMEWORLD] GameWorld'
     description: |-
-      "RWG" (see WorldGenSeed and WorldGenSize options below) or any already existing world name in the
-      Worlds folder (currently shipping with e.g. "Navezgane", "PREGEN01", ...)
+      "RWG" (see WorldGenSeed and WorldGenSize options below) or any existing world name in the
+      Worlds folder (e.g. "Navezgane", "Pregen06k01", "Pregen08k01", "Pregen10k01").
     env_variable: GAME_WORLD
     default_value: Navezgane
     user_viewable: true
@@ -1433,8 +1433,7 @@ variables:
   - sort: 5
     name: '[SERVER] Language'
     description: |-
-      rimary language for players on this server. Values: Use any language name that you would users
-      expect to search for. Should be the English name of the language, e.g. not "Deutsch" but "German"
+      Primary language for players on this server. Use the English name of the language (e.g. "German", not "Deutsch").
     env_variable: LANGUAGE
     default_value: English
     user_viewable: true
@@ -1545,7 +1544,7 @@ variables:
       - max:20
   - sort: 16
     name: '[TELNET] Port'
-    description: ''
+    description: Extra allocated TCP port for the Telnet/RCON console (default 7D2D port is 8081).
     env_variable: TELNET_PORT
     default_value: ''
     user_viewable: true
@@ -1608,7 +1607,7 @@ variables:
       same WorldGenSeed. Has to be between 2048 and 16384, though large map sizes will take long to
       generate / download / load
     env_variable: WORLD_SIZE
-    default_value: 6192
+    default_value: 6144
     user_viewable: true
     user_editable: true
     rules:

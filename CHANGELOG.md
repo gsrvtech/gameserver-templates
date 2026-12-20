@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added automated GitHub Actions conversion workflow (`.github/workflows/convert-eggs.yml`) powered by [`goover-dev/egg-converter-action@v1`](https://github.com/goover-dev/egg-converter-action) generating Pterodactyl (`PTDL_v2`) and Calagopus (`CALA_v1`) JSON files alongside every Pelican YAML egg.
 - Created 20 missing per-egg `README.md` files, `CONTRIBUTORS.md`, `CHANGELOG.md`, and `.github/assets/` branding files.
 
+### Fixed
+- **7 Days to Die (`steamcmd-games/7d2d`)**: Quoted startup flags containing spaces/special characters (`GAME_NAME`, `GAME_WORLD`, `WORLD_SEED`, `WEB_URL`, `LANGUAGE`, `TELNET_PW`), replaced unsafe `$(...)` telnet/rcon command substitution with `if/else` + `rcon -t telnet ... --retry 3 --retry-delay 2s`, added `mkdir -p logs`, fixed invalid `WORLD_SIZE` default (`6192` → `6144`), and updated `README.md` with accurate 2026 ports (`26900–26903`, `8081`, `8080`).
+
 ### Changed
 - Upgraded all 9 remaining older SteamCMD template eggs (`7d2d`, `abionicfactor`, `aloft`, `arksa`, `aska`, `echosofelysium`, `motortown`, `sonsoftheforest`, `starrupture`) to the latest `_scripts/egg-install-script.sh` template (including the SteamCMD self-update bootstrap fix & `copy_game_libs()`) and added the unified header box to `games/cybermp`.
 - Replaced all remaining `ghcr.io/parkervcp/*` and `ghcr.io/pelican-eggs/*` runtime & installer Docker images across all Pelican YAML eggs and READMEs with `ghcr.io/goover/*` images (`wine:staging`, `wine:stable`, `apps:uptimekuma`, `bots:sogebot`, `games:thefront`, `dotnet:6/7/8`, `java:8`, `debian:13-trixie`, `steamcmd:debian/ubuntu/mono`, `installers:debian`).
