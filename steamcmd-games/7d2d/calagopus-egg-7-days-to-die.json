@@ -249,7 +249,7 @@
         },
         {
             "name": "[TELNET] Port",
-            "description": "Extra allocated TCP port for the Telnet/RCON console (default 7D2D port is 8081).",
+            "description": "Extra allocated TCP port for the Telnet/RCON console (free to set).",
             "env_variable": "TELNET_PORT",
             "default_value": "",
             "user_viewable": true,
