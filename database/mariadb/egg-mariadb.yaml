@@ -4,7 +4,7 @@ meta:
   update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/database/mariadb/egg-mariadb.yaml'
 exported_at: '2026-11-29T10:05:00+00:00'
 name: MariaDB
-author: 'eggs@goover.de'
+author: eggs@goover.dev
 uuid: 7c4e9a12-3b8f-4d6e-9a21-5f8b3c1d7e4a
 description: 'Full-featured MariaDB Server Egg for Pelican Panel with multi-version support (10/11/11.4/12/13/LTS/Latest), automatic database/user provisioning, auto-generated credentials, memory-aware InnoDB tuning, and automatic mariadb-upgrade on version changes.'
 icon: null

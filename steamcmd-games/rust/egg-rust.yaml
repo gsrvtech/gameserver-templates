@@ -4,7 +4,7 @@ meta:
   update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/rust/egg-rust.yaml'
 exported_at: '2026-12-09T20:10:00+00:00'
 name: Rust
-author: 'eggs@goover.de'
+author: eggs@goover.dev
 uuid: 9e4f3c1b-7a82-4d6e-b51a-8c2d9f4e7a31
 description: |-
   The only aim in Rust is to survive. To do this you will need to overcome struggles such as hunger,

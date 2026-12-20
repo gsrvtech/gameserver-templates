@@ -4,7 +4,7 @@ meta:
   update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/windrose/egg-windrose.yaml'
 exported_at: '2026-05-18T00:00:00+00:00'
 name: Windrose
-author: 'eggs@goover.de'
+author: eggs@goover.dev
 uuid: f8d2c1a4-7e3b-4f9a-8c5d-2b6e0a3d1f7c
 description: 'Windrose is a survival adventure set in an alternative Age of Piracy. It features the classic "build, craft, survive" formula along with intense combat and engaging exploration on land and sea.'
 icon: null

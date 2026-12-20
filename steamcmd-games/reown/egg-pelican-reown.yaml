@@ -4,7 +4,7 @@ meta:
   update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/reown/egg-pelican-reown.yaml'
 exported_at: '2026-01-10T06:42:00+00:00'
 name: Reown
-author: eggs@goover.de
+author: eggs@goover.dev
 uuid: 824ee04a-7853-4131-92ce-a3a3bc9b7901
 description: |-
   Renown is a game developed by RDBK Studios. It's creation derives from the inspiration of games such

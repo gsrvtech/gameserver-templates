@@ -4,7 +4,7 @@ meta:
   update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/reign-of-kings/egg-pelican-reign-of-kings.yaml'
 exported_at: '2025-02-26T15:00:43+00:00'
 name: Reign of Kings
-author: 'info@goover.de'
+author: eggs@goover.dev
 uuid: 25aafcbb-3ca5-429b-8ee1-85bc04234896
 description: 'Struggle to survive in a harsh medieval world. Hunt wildlife, mine resources, build structures, and craft weapons and armor in order to protect yourself. You may form a guild, bring war to all opposition, and try to seize the throne and become king!'
 icon: null

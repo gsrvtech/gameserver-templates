@@ -4,7 +4,7 @@ meta:
   update_url: https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/echosofelysium/egg-echoes-of-elysium.yaml
 exported_at: '2026-02-15T09:34:34+00:00'
 name: Echoes of Elysium
-author: iamtempusthales@gmail.com
+author: eggs@goover.dev
 uuid: 97c22ea9-68cd-48d3-82c6-2bbb5fda0c79
 description: |-
   Survive the skies in Echoes of Elysium, a co-op airship survival RPG. Build and customize your
