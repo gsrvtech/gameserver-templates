@@ -13,7 +13,7 @@
 Open-world fantasy survival RPG. Borderless distance-based difficulty with player built fast-travel, modular-building, and town management.
 
 ### Docker Images
-- `ghcr.io/parkervcp/games:source`
+- `ghcr.io/goover/steamcmd:debian`
 
 ---
 

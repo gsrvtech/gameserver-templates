@@ -13,7 +13,7 @@
 Stationeers Server with very basic BepInEx support
 
 ### Docker Images
-- `ghcr.io/parkervcp/steamcmd:ubuntu`
+- `ghcr.io/goover/steamcmd:ubuntu`
 
 ---
 

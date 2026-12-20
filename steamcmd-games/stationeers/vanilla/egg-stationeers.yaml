@@ -13,7 +13,7 @@ tags:
 features:
   - steam_disk_space
 docker_images:
-  ghcr.io/parkervcp/steamcmd:ubuntu: ghcr.io/parkervcp/steamcmd:ubuntu
+  ghcr.io/goover/steamcmd:ubuntu: ghcr.io/goover/steamcmd:ubuntu
 file_denylist: {}
 startup_commands:
   Default: stty cols 80 rows 24; ./rocketstation_DedicatedServer.x86_64 -file start "{{STATION_NAME}}" {{WORLD_ID}} {{DIFFICULTY}} {{START_CONDITION}} {{START_LOCATION}} -settings StartLocalHost true ServerVisible true GamePort {{SERVER_PORT}} UPNPEnabled {{UPNP}} ServerName "{{STATION_NAME}}" ServerPassword "{{SERVER_PASSWD}}" ServerMaxPlayers {{MAX_PLAYERS}} AutoSave {{AUTOSAVE}} SaveInterval {{SAVE_INTERVAL}} ServerAuthSecret "{{SERVER_AUTH_SECRET}}" UpdatePort {{UPDATE_PORT}} AutoPauseServer {{AUTO_PAUSE}} UseSteamP2P {{USE_STEAM_P2_P}} LocalIpAddress 0.0.0.0 ;2>&1
@@ -1365,7 +1365,7 @@ scripts:
       echo ""
 
       exit 0
-    container: ghcr.io/pelican-eggs/installers:debian
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
   - name: Auto Pause Server

@@ -13,7 +13,7 @@
 Empyrion: Galactic Survival dedicated server
 
 ### Docker Images
-- `ghcr.io/parkervcp/yolks:wine_staging`
+- `ghcr.io/goover/wine:staging`
 
 ---
 

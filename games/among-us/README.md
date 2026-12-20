@@ -15,9 +15,9 @@ Impostor is one of the first Among Us private servers, written in C#.
 There are no special features at this moment, the goal is aiming to be as close as possible to the real server, for now. In a later stage, making modifications to game logic by modifying GameData packets can be looked at.
 
 ### Docker Images
-- `ghcr.io/parkervcp/yolks:dotnet_8`
-- `ghcr.io/parkervcp/yolks:dotnet_7`
-- `ghcr.io/parkervcp/yolks:dotnet_6`
+- `ghcr.io/goover/dotnet:8`
+- `ghcr.io/goover/dotnet:7`
+- `ghcr.io/goover/dotnet:6`
 
 ---
 

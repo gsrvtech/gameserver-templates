@@ -13,7 +13,7 @@
 Uptime Kuma is an easy-to-use self-hosted monitoring tool.
 
 ### Docker Images
-- `ghcr.io/pelican-eggs/apps:uptimekuma`
+- `ghcr.io/goover/apps:uptimekuma`
 
 ---
 

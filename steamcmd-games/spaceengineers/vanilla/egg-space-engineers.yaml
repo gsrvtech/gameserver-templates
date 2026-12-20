@@ -13,7 +13,7 @@ tags:
 features:
   - steam_disk_space
 docker_images:
-  ghcr.io/parkervcp/yolks:wine_latest: ghcr.io/parkervcp/yolks:wine_latest
+  ghcr.io/goover/wine:stable: ghcr.io/goover/wine:stable
 file_denylist: {}
 startup_commands:
   Default: export WINEDLLOVERRIDES="mscoree=n,b;mshtml=n,b"; wine /home/container/DedicatedServer64/SpaceEngineersDedicated.exe -path Z:\\home\\container\\config -console -ignorelastsession
@@ -1416,7 +1416,7 @@ scripts:
       echo ""
 
       exit 0
-    container: ghcr.io/pelican-eggs/installers:debian
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
   - name: APP ID

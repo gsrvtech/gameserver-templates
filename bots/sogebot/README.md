@@ -13,7 +13,7 @@
 sogeBot - Free Twitch Bot built on Node.js https://sogebot.xyz/
 
 ### Docker Images
-- `ghcr.io/parkervcp/yolks:nodejs_18`
+- `ghcr.io/goover/bots:sogebot`
 
 ---
 

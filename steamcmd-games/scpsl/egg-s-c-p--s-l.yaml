@@ -13,7 +13,7 @@ tags:
 features:
   - steam_disk_space
 docker_images:
-  ghcr.io/parkervcp/yolks:mono_latest: ghcr.io/parkervcp/yolks:mono_latest
+  ghcr.io/goover/steamcmd:mono: ghcr.io/goover/steamcmd:mono
 file_denylist: {}
 startup_commands:
   Default: ./LocalAdmin {{SERVER_PORT}}
@@ -1366,7 +1366,7 @@ scripts:
       echo ""
 
       exit 0
-    container: ghcr.io/pelican-eggs/installers:debian
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
   - name: SRCDS_APPID

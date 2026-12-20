@@ -1372,7 +1372,7 @@ scripts:
       echo ""
 
       exit 0
-    container: 'ghcr.io/parkervcp/installers:debian'
+    container: 'ghcr.io/goover/installers:debian'
     entrypoint: bash
 variables:
 - name: Server name

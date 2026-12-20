@@ -13,7 +13,7 @@
 Craftopia is the brand new multiplayer survival action game made in Japan. We combined many features we find enjoyable, such as hunting, farming, hack-and-slash, building, automation to develop this game.
 
 ### Docker Images
-- `ghcr.io/parkervcp/games:source`
+- `ghcr.io/goover/steamcmd:debian`
 
 ---
 

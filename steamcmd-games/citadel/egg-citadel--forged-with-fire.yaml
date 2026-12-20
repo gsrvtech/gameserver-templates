@@ -13,7 +13,7 @@ tags:
 features:
   - steam_disk_space
 docker_images:
-  ghcr.io/parkervcp/games:source: ghcr.io/parkervcp/games:source
+  ghcr.io/goover/steamcmd:debian: ghcr.io/goover/steamcmd:debian
 file_denylist: {}
 startup_commands:
   Default: ./CitadelServer.sh
@@ -1403,7 +1403,7 @@ scripts:
       echo ""
 
       exit 0
-    container: ghcr.io/pelican-eggs/installers:debian
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
   - name: SRCDS_APPID

@@ -11,9 +11,9 @@ icon: null
 tags: {}
 features: []
 docker_images:
-  Dotnet_8: ghcr.io/parkervcp/yolks:dotnet_8
-  Dotnet_7: ghcr.io/parkervcp/yolks:dotnet_7
-  Dotnet_6: ghcr.io/parkervcp/yolks:dotnet_6
+  Dotnet_8: ghcr.io/goover/dotnet:8
+  Dotnet_7: ghcr.io/goover/dotnet:7
+  Dotnet_6: ghcr.io/goover/dotnet:6
 file_denylist: {}
 startup_commands:
   Default: ./Impostor.Server
@@ -133,7 +133,7 @@ scripts:
       echo ""
 
       exit 0
-    container: ghcr.io/pelican-eggs/installers:debian
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
   - name: Download Version

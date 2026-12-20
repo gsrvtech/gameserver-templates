@@ -12,7 +12,7 @@ tags:
   - steamcmd
 features: []
 docker_images:
-  ghcr.io/parkervcp/yolks:wine_staging: ghcr.io/parkervcp/yolks:wine_staging
+  ghcr.io/goover/wine:staging: ghcr.io/goover/wine:staging
 file_denylist: {}
 startup_commands:
   Default: cd empyrion; WINEDLLOVERRIDES="mscoree,mshtml=" wine ./DedicatedServer/EmpyrionDedicated.exe -batchmode -log -logFile ./logs/current.log & echo -e "Checking on telnet connection" && until nc -z 127.0.0.1 ${TELNET_PORT}; do echo -e "Waiting on telnet connection..."; sleep 5; done && $( [[ -z ${TELNET_PWD} ]] && printf %s "telnet -E 127.0.0.1 ${TELNET_PORT}")
@@ -1380,7 +1380,7 @@ scripts:
       echo ""
 
       exit 0
-    container: ghcr.io/pelican-eggs/installers:debian
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
   - name: Server Name

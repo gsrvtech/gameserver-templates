@@ -13,7 +13,7 @@
 Stationeers Server
 
 ### Docker Images
-- `ghcr.io/parkervcp/steamcmd:ubuntu`
+- `ghcr.io/goover/steamcmd:ubuntu`
 
 ---
 

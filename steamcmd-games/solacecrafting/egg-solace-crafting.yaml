@@ -12,7 +12,7 @@ tags:
   - steamcmd
 features: []
 docker_images:
-  ghcr.io/parkervcp/games:source: ghcr.io/parkervcp/games:source
+  ghcr.io/goover/steamcmd:debian: ghcr.io/goover/steamcmd:debian
 file_denylist: {}
 startup_commands:
   Default: ./Solace\ Crafting.x86_64
@@ -1388,7 +1388,7 @@ scripts:
       echo ""
 
       exit 0
-    container: ghcr.io/pelican-eggs/installers:debian
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
   - name: SRCDS_APPID

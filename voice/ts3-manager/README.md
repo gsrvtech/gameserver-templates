@@ -13,7 +13,7 @@
 The Open Source Webinterface For TeamSpeak Servers
 
 ### Docker Images
-- `ghcr.io/parkervcp/yolks:debian`
+- `ghcr.io/goover/debian:13-trixie`
 
 ---
 

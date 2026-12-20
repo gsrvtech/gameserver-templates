@@ -13,7 +13,7 @@
 Egg for SCP: Secret Laboratory Dedicated Linux Server
 
 ### Docker Images
-- `ghcr.io/parkervcp/yolks:mono_latest`
+- `ghcr.io/goover/steamcmd:mono`
 
 ---
 

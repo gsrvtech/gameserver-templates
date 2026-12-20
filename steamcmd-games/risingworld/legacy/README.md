@@ -13,7 +13,7 @@
 Rising World is a voxel based open-world sandbox game, featuring a procedurally generated world, playable in single and multi-player.
 
 ### Docker Images
-- `ghcr.io/parkervcp/yolks:java_8`
+- `ghcr.io/goover/java:8`
 
 ---
 

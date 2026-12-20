@@ -10,7 +10,7 @@ icon: null
 tags: {}
 features: []
 docker_images:
-  Uptimekuma: ghcr.io/pelican-eggs/apps:uptimekuma
+  Uptimekuma: ghcr.io/goover/apps:uptimekuma
 file_denylist: {}
 startup_commands:
   Default: if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == "1" ]]; then npm run setup; fi; /usr/local/bin/node /home/container/server/server.js --port={{SERVER_PORT}}

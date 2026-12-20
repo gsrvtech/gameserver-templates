@@ -13,7 +13,7 @@ tags:
 features:
   - steam_disk_space
 docker_images:
-  ghcr.io/parkervcp/yolks:java_8: ghcr.io/parkervcp/yolks:java_8
+  ghcr.io/goover/java:8: ghcr.io/goover/java:8
 file_denylist: {}
 startup_commands:
   Default: java -Xmx{{SERVER_MEMORY}}M -jar server.jar +maxplayer={{MAX_PLAYERS}} +serverport={{SERVER_PORT}} +servername=\"{{SERVER_NAME}}\" +rconport {{RCON_PORT}}
@@ -1371,7 +1371,7 @@ scripts:
       echo ""
 
       exit 0
-    container: ghcr.io/pelican-eggs/installers:debian
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
   - name: Server Name

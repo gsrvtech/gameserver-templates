@@ -13,7 +13,7 @@
 A brutal exploration and survival game for 1-10 players, set in a procedurally-generated purgatory inspired by viking culture.
 
 ### Docker Images
-- `ghcr.io/parkervcp/games:valheim`
+- `ghcr.io/goover/steamcmd:debian`
 
 ---
 

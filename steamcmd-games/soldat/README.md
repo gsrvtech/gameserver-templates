@@ -15,7 +15,7 @@ Soldat is a unique 2D (side-view) multiplayer action game. It has been influence
 Steam: https://store.steampowered.com/app/638490/Soldat/
 
 ### Docker Images
-- `ghcr.io/parkervcp/steamcmd:debian`
+- `ghcr.io/goover/steamcmd:debian`
 
 ---
 

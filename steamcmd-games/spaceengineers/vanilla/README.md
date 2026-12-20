@@ -13,7 +13,7 @@
 Space Engineers is a voxel-based sandbox game set in space and on planets.
 
 ### Docker Images
-- `ghcr.io/parkervcp/yolks:wine_latest`
+- `ghcr.io/goover/wine:stable`
 
 ---
 
