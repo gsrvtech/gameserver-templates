@@ -1,0 +1,102 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "CALA_v1",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/apps/wastebin/calagopus-egg-wastebin.json"
+    },
+    "exported_at": "2025-01-23T07:21:09+00:00",
+    "author": "eggs@goover.dev",
+    "name": "Wastebin",
+    "description": "A minimal pastebin with a design shamelessly copied from bin.",
+    "features": [],
+    "docker_images": {
+        "ghcr.io/goover/debian:12-bookworm": "ghcr.io/goover/debian:12-bookworm"
+    },
+    "file_denylist": [],
+    "startup_commands": {
+        "Default": "./wastebin"
+    },
+    "config": {
+        "files": {},
+        "startup": {
+            "done": " Database migrated to version"
+        },
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# Wastebin Install Script (Pelican / Pterodactyl)\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\n\nexport HOME=\"/mnt/server\"\nexport DEBIAN_FRONTEND=noninteractive\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\n\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\ncd \"$HOME\"\n\nINSTALL_LOG=\"$HOME/Wastebin_install.log\"\n: > \"$INSTALL_LOG\"\n\nRED=$(tput setaf 1 2>/dev/null || echo \"\")\nGREEN=$(tput setaf 2 2>/dev/null || echo \"\")\nYELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\nBLUE=$(tput setaf 4 2>/dev/null || echo \"\")\nCYAN=$(tput setaf 6 2>/dev/null || echo \"\")\nWHITE=$(tput setaf 7 2>/dev/null || echo \"\")\nBOLD=$(tput bold 2>/dev/null || echo \"\")\nNC=$(tput sgr0 2>/dev/null || echo \"\")\n\nprint_step()  { echo \"${BLUE}│${NC}  ${CYAN}→${NC} $*\";  echo \"$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*\"  >> \"$INSTALL_LOG\"; }\nprint_ok()    { echo \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [OK] $*\"    >> \"$INSTALL_LOG\"; }\nprint_warn()  { echo \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*\" >> \"$INSTALL_LOG\"; }\nprint_error() { echo \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; echo \"$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*\" >> \"$INSTALL_LOG\"; }\n\nclear 2>/dev/null || true\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%24s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\\n\" \"\" \"APP INSTALLATION\" \"\"\nprintf \"${BLUE}║${NC}%28s${WHITE}%s${NC}%28s${BLUE}║${NC}\\n\" \"\" \"Wastebin\" \"\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}\"\nprint_step \"Installing curl and jq...\"\napt-get update -yqq >> \"$INSTALL_LOG\" 2>&1\napt-get install -yqq --no-install-recommends curl jq ca-certificates >> \"$INSTALL_LOG\" 2>&1\nprint_ok \"Dependencies ready\"\necho \"${BLUE}└─${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Downloading Wastebin${NC}\"\nrm -f \"$HOME/wastebin\" \"$HOME/LICENSE\" \"$HOME/README.md\"\nprint_step \"Resolving latest GitHub release...\"\nVERSION=$(curl -fsSI https://github.com/matze/wastebin/releases/latest | awk -F '/' '/^[Ll]ocation:/ {gsub(/\\r/, \"\", $NF); print $NF}')\nprint_ok \"Latest version: ${VERSION}\"\nprint_step \"Downloading wastebin archive...\"\ncurl -fsSL -o /tmp/waste.tar.zst \"https://github.com/matze/wastebin/releases/download/${VERSION}/wastebin_${VERSION}_x86_64-unknown-linux-musl.tar.zst\" >> \"$INSTALL_LOG\" 2>&1\nprint_step \"Extracting archive...\"\nif command -v 7zz >/dev/null 2>&1; then\n    7zz x /tmp/waste.tar.zst -o/tmp -aoa >> \"$INSTALL_LOG\" 2>&1\n    tar -xf /tmp/waste.tar -C \"$HOME\" >> \"$INSTALL_LOG\" 2>&1 || mv -f /tmp/wastebin \"$HOME/wastebin\"\nelse\n    tar --zstd -xf /tmp/waste.tar.zst -C \"$HOME\" >> \"$INSTALL_LOG\" 2>&1\nfi\nrm -f /tmp/waste.tar.zst /tmp/waste.tar\nchmod +x \"$HOME/wastebin\"\nprint_ok \"Wastebin extracted and marked executable\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\\n\" \"\" \"INSTALLATION COMPLETED\" \"\"\necho \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\\n\" \"Wastebin successfully installed\"\nprintf \"${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\\n\" \"https://dsc.gg/goover\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\nexit 0",
+            "container": "ghcr.io/goover/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Repo",
+            "description": "",
+            "env_variable": "REPO",
+            "default_value": "matze/wastebin",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "string"
+            ],
+            "order": 1
+        },
+        {
+            "name": "WASTEBIN_ADDRESS_PORT",
+            "description": "Add primary port here",
+            "env_variable": "WASTEBIN_ADDRESS_PORT",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string"
+            ],
+            "order": 2
+        },
+        {
+            "name": "WASTEBIN_BASE_URL",
+            "description": "string that determines the base URL for the QR code display. If not set, the user agent's Host header field is used as an approximation.",
+            "env_variable": "WASTEBIN_BASE_URL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string"
+            ],
+            "order": 3
+        },
+        {
+            "name": "WASTEBIN_CACHE_SIZE",
+            "description": "number of rendered syntax highlight items to cache. Defaults to 128 and can be disabled by setting to 0.",
+            "env_variable": "WASTEBIN_CACHE_SIZE",
+            "default_value": "128",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string"
+            ],
+            "order": 4
+        },
+        {
+            "name": "WASTEBIN_MAX_BODY_SIZE",
+            "description": "number of bytes to accept for POST requests. Defaults to 1 MB.",
+            "env_variable": "WASTEBIN_MAX_BODY_SIZE",
+            "default_value": "1",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "string",
+                "max:20"
+            ],
+            "order": 5
+        }
+    ],
+    "uuid": "0f3dbed2-5547-4f7b-b974-ed931c8e5e10"
+}

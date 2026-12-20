@@ -1,0 +1,31 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/apps/bin/pterodactyl-egg-bin.json"
+    },
+    "exported_at": "2026-05-18T13:21:36+00:00",
+    "name": "BIN",
+    "author": "eggs@goover.dev",
+    "description": "A minimal pastebin which also accepts binary files like Images, PDFs and ships multiple clients.",
+    "features": null,
+    "docker_images": {
+        "ghcr.io/goover/debian:13-trixie": "ghcr.io/goover/debian:13-trixie"
+    },
+    "file_denylist": [],
+    "startup": "export BIN_PORT={{SERVER_PORT}}; export BIN_ADDRESS=0.0.0.0; ./bin",
+    "config": {
+        "files": "{}",
+        "startup": "{\n    \"done\": \" ./bin --address\"\n}",
+        "logs": "{}",
+        "stop": "^^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# BIN Pastebin Install Script (Pelican / Pterodactyl)\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\n\nexport HOME=\"/mnt/server\"\nexport DEBIAN_FRONTEND=noninteractive\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\n\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\ncd \"$HOME\"\n\nINSTALL_LOG=\"$HOME/BIN_install.log\"\n: > \"$INSTALL_LOG\"\n\nRED=$(tput setaf 1 2>/dev/null || echo \"\")\nGREEN=$(tput setaf 2 2>/dev/null || echo \"\")\nYELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\nBLUE=$(tput setaf 4 2>/dev/null || echo \"\")\nCYAN=$(tput setaf 6 2>/dev/null || echo \"\")\nWHITE=$(tput setaf 7 2>/dev/null || echo \"\")\nBOLD=$(tput bold 2>/dev/null || echo \"\")\nNC=$(tput sgr0 2>/dev/null || echo \"\")\n\nprint_step()  { echo \"${BLUE}│${NC}  ${CYAN}→${NC} $*\";  echo \"$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*\"  >> \"$INSTALL_LOG\"; }\nprint_ok()    { echo \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [OK] $*\"    >> \"$INSTALL_LOG\"; }\nprint_warn()  { echo \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*\" >> \"$INSTALL_LOG\"; }\nprint_error() { echo \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; echo \"$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*\" >> \"$INSTALL_LOG\"; }\n\nclear 2>/dev/null || true\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%24s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\\n\" \"\" \"APP INSTALLATION\" \"\"\nprintf \"${BLUE}║${NC}%26s${WHITE}%s${NC}%26s${BLUE}║${NC}\\n\" \"\" \"BIN Pastebin\" \"\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}\"\nif command -v nala >/dev/null 2>&1; then\n    print_step \"Installing curl and jq via nala...\"\n    nala update >> \"$INSTALL_LOG\" 2>&1\n    nala install -y curl jq >> \"$INSTALL_LOG\" 2>&1\nelse\n    print_step \"Installing curl and jq via apt-get...\"\n    apt-get update -yqq >> \"$INSTALL_LOG\" 2>&1\n    apt-get install -yqq --no-install-recommends curl jq ca-certificates >> \"$INSTALL_LOG\" 2>&1\nfi\nprint_ok \"Dependencies ready\"\necho \"${BLUE}└─${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Downloading BIN${NC}\"\nrm -f \"$HOME/bin\"\nprint_step \"Resolving latest GitHub release...\"\nVERSION=$(curl -fsSI https://github.com/wantguns/bin/releases/latest | awk -F '/' '/^[Ll]ocation:/ {gsub(/\\r/, \"\", $NF); print $NF}')\nprint_ok \"Latest version: ${VERSION}\"\nprint_step \"Downloading bin binary...\"\ncurl -fsSL -o \"$HOME/bin\" \"https://github.com/wantguns/bin/releases/download/${VERSION}/bin-${VERSION}-x86_64-unknown-linux-gnu\" >> \"$INSTALL_LOG\" 2>&1\nchmod +x \"$HOME/bin\"\nprint_ok \"Binary installed and marked executable\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\\n\" \"\" \"INSTALLATION COMPLETED\" \"\"\necho \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\\n\" \"BIN Pastebin successfully installed\"\nprintf \"${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\\n\" \"https://dsc.gg/goover\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\nexit 0",
+            "container": "ghcr.io/goover/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": []
+}

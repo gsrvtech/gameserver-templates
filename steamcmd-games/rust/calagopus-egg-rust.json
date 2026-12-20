@@ -1,0 +1,333 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "CALA_v1",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/rust/calagopus-egg-rust.json"
+    },
+    "exported_at": "2026-12-09T20:10:00+00:00",
+    "author": "eggs@goover.de",
+    "name": "Rust",
+    "description": "The only aim in Rust is to survive. To do this you will need to overcome struggles such as hunger,\nthirst and cold. Build a fire. Build a shelter. Kill animals for meat. Protect yourself from other\nplayers, and kill them for meat. Create alliances with other players and form a town. Do whatever it\ntakes to survive. Built for Debian 13 (Trixie) & .NET 11 (RustEngine) with optional Steam beta\nbranch support (e.g. new-engine, staging) and modding framework selection (vanilla, oxide, carbon).",
+    "features": [
+        "steam_disk_space"
+    ],
+    "docker_images": {
+        "Rust (Debian 13 / .NET 11 - amd64)": "ghcr.io/goover/games:rust"
+    },
+    "file_denylist": [],
+    "startup_commands": {
+        "Default": "./RustDedicated -batchmode +server.port {{SERVER_PORT}} +server.queryport {{QUERY_PORT}} +server.identity \"rust\" +rcon.port {{RCON_PORT}} +rcon.web true +server.maxplayers {{MAX_PLAYERS}} +rcon.password \"{{RCON_PASS}}\" +server.saveinterval {{SAVEINTERVAL}} +app.port {{APP_PORT}} {{ADDITIONAL_ARGS}}"
+    },
+    "config": {
+        "files": {
+            "server/rust/cfg/server.cfg": {
+                "parser": "file",
+                "find": {
+                    "server.hostname ": "server.hostname \"{{server.environment.SERVER_HOSTNAME}}\"",
+                    "server.description ": "server.description \"{{server.environment.DESCRIPTION}}\"",
+                    "server.url ": "server.url \"{{server.environment.SERVER_URL}}\"",
+                    "server.headerimage ": "server.headerimage \"{{server.environment.SERVER_IMG}}\"",
+                    "server.logoimage ": "server.logoimage \"{{server.environment.SERVER_LOGO}}\"",
+                    "server.level ": "server.level \"{{server.environment.LEVEL}}\"",
+                    "server.worldsize ": "server.worldsize {{server.environment.WORLD_SIZE}}",
+                    "server.seed ": "server.seed {{server.environment.WORLD_SEED}}",
+                    "server.tags ": "server.tags \"{{server.environment.SERVER_TAGS}}\"",
+                    "server.levelurl ": "server.levelurl \"{{server.environment.MAP_URL}}\""
+                }
+            }
+        },
+        "startup": {
+            "done": "Server startup complete"
+        },
+        "stop": "quit"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# Rust Dedicated Server Installscript\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\n\n# ----------------------------\n# Colors via tput (with fallback to basic ANSI)\n# ----------------------------\nif tput setaf 1 >/dev/null 2>&1; then\n    RED=$(tput setaf 1 2>/dev/null || echo \"\")\n    GREEN=$(tput setaf 2 2>/dev/null || echo \"\")\n    YELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\n    BLUE=$(tput setaf 4 2>/dev/null || echo \"\")\n    CYAN=$(tput setaf 6 2>/dev/null || echo \"\")\n    WHITE=$(tput setaf 7 2>/dev/null || echo \"\")\n    BOLD=$(tput bold 2>/dev/null || echo \"\")\n    NC=$(tput sgr0 2>/dev/null || echo \"\")\nelse\n    RED='\\033[0;31m'\n    GREEN='\\033[0;32m'\n    YELLOW='\\033[1;33m'\n    BLUE='\\033[0;34m'\n    CYAN='\\033[0;36m'\n    WHITE='\\033[1;37m'\n    BOLD='\\033[1m'\n    NC='\\033[0m'\nfi\n\nprint_section() { printf \"\\n%b\\n\" \"${BLUE}┌─ ${CYAN}${BOLD}$*${NC}\"; }\nprint_end()     { printf \"%b\\n\" \"${BLUE}└─${NC}\"; }\nprint_step()    { printf \"%b\\n\" \"${BLUE}│${NC}  ${CYAN}→${NC} $*\"; }\nprint_ok()      { printf \"%b\\n\" \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; }\nprint_warn()    { printf \"%b\\n\" \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; }\nprint_error()   { printf \"%b\\n\" \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; }\n\nclear 2>/dev/null || true\nprintf \"\\n\"\nprintf \"%b\\n\" \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"%b%20s%b%s%b%21s%b\\n\" \"${BLUE}║${NC}\" \"\" \"${YELLOW}${BOLD}\" \"RUST DEDICATED SERVER\" \"${NC}\" \"\" \"${BLUE}║${NC}\"\nprintf \"%b%16s%b%s%b%16s%b\\n\" \"${BLUE}║${NC}\" \"\" \"${WHITE}\" \"SteamCMD Installation (App 258550)\" \"${NC}\" \"\" \"${BLUE}║${NC}\"\nprintf \"%b\\n\" \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\n\nHOME=/mnt/server\nexport HOME\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\n\n# ----------------------------\n# Steam Credentials\n# ----------------------------\nprint_section \"Steam Configuration\"\nif [[ -z \"${STEAM_USER:-}\" ]]; then\n    STEAM_USER=\"anonymous\"\n    STEAM_PASS=\"\"\n    STEAM_AUTH=\"\"\n    print_step \"Using anonymous Steam login\"\nelse\n    print_step \"Using Steam user: ${STEAM_USER}\"\nfi\nprint_step \"App ID: ${SRCDS_APPID:-258550}\"\nprint_step \"Branch: ${SRCDS_BETAID:-public}\"\nprint_end\n\n# ----------------------------\n# SteamCMD Setup & Game Download\n# ----------------------------\nprint_section \"Game Installation (SteamCMD)\"\nmkdir -p /mnt/server/steamcmd /mnt/server/steamapps\n\nprint_step \"Downloading SteamCMD...\"\ncd /tmp\ncurl -fsSL -o steamcmd.tar.gz \"https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz\"\ntar -xzf steamcmd.tar.gz -C /mnt/server/steamcmd\nrm -f /tmp/steamcmd.tar.gz\nprint_ok \"SteamCMD extracted\"\n\nprint_step \"Installing Rust Dedicated Server...\"\ncd /mnt/server/steamcmd\n\n# Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2\n./steamcmd.sh +quit >/dev/null 2>&1 || true\ndeclare -a steam_cmd=(\n    \"./steamcmd.sh\"\n    \"+force_install_dir\" \"/mnt/server\"\n    \"+login\" \"${STEAM_USER}\"\n)\nif [[ -n \"${STEAM_PASS:-}\" ]]; then\n    steam_cmd+=(\"${STEAM_PASS}\")\nfi\nif [[ -n \"${STEAM_AUTH:-}\" ]]; then\n    steam_cmd+=(\"${STEAM_AUTH}\")\nfi\n\nsteam_cmd+=(\"+app_update\" \"${SRCDS_APPID:-258550}\")\nif [[ -n \"${SRCDS_BETAID:-}\" ]]; then\n    steam_cmd+=(\"-beta\" \"${SRCDS_BETAID}\")\nfi\nif [[ -n \"${SRCDS_BETAPASS:-}\" ]]; then\n    steam_cmd+=(\"-betapassword\" \"${SRCDS_BETAPASS}\")\nfi\nif [[ -n \"${EXTRA_FLAGS:-}\" ]]; then\n    read -ra extra <<< \"${EXTRA_FLAGS}\"\n    steam_cmd+=(\"${extra[@]}\")\nfi\nsteam_cmd+=(\"validate\" \"+quit\")\n\n\"${steam_cmd[@]}\"\nprint_ok \"Rust Dedicated Server installed\"\nprint_end\n\n# ----------------------------\n# Steam Libraries Setup\n# ----------------------------\nprint_section \"Steam Libraries Setup\"\nmkdir -p /mnt/server/.steam/sdk32 /mnt/server/.steam/sdk64\ncp -f /mnt/server/steamcmd/linux32/steamclient.so /mnt/server/.steam/sdk32/steamclient.so\nprint_ok \"32-bit steamclient.so copied\"\ncp -f /mnt/server/steamcmd/linux64/steamclient.so /mnt/server/.steam/sdk64/steamclient.so\nprint_ok \"64-bit steamclient.so copied\"\nprint_end\n\n# ----------------------------\n# Configuration Setup\n# ----------------------------\nprint_section \"Configuration Setup\"\nmkdir -p /mnt/server/server/rust/cfg\nCFG=\"/mnt/server/server/rust/cfg/server.cfg\"\nif [[ ! -s \"$CFG\" ]] || ! grep -q '^server.hostname ' \"$CFG\"; then\n    cat > \"$CFG\" <<'SEED_EOF'\nserver.hostname \"default\"\nserver.description \"default\"\nserver.url \"\"\nserver.headerimage \"\"\nserver.logoimage \"\"\nserver.level \"Procedural Map\"\nserver.worldsize 4500\nserver.seed 12345\nserver.tags \"\"\nserver.levelurl \"\"\nSEED_EOF\n    print_ok \"Seeded server.cfg for Pelican file parser\"\nelse\n    print_step \"Existing server.cfg preserved\"\nfi\nprint_end\n\nprintf \"\\n%b\\n\" \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"%b%21s%b%s%b%21s%b\\n\" \"${BLUE}║${NC}\" \"\" \"${GREEN}${BOLD}\" \"INSTALLATION COMPLETED\" \"${NC}\" \"\" \"${BLUE}║${NC}\"\nprintf \"%b\\n\\n\" \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"",
+            "container": "ghcr.io/goover/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Server Name",
+            "description": "The name of your server in the public server list.",
+            "env_variable": "SERVER_HOSTNAME",
+            "default_value": "A Rust Server",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:60"
+            ],
+            "order": 1
+        },
+        {
+            "name": "Modding Framework",
+            "description": "The modding framework to be used: vanilla, oxide, oxide-staging, carbon. Use vanilla for the new-engine branch until modding frameworks release compatible builds.",
+            "env_variable": "FRAMEWORK",
+            "default_value": "vanilla",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "in:vanilla,oxide,oxide-staging,carbon"
+            ],
+            "order": 2
+        },
+        {
+            "name": "Steam Branch",
+            "description": "Optional Steam beta branch to install (e.g. new-engine, staging). Leave blank for the default public branch.",
+            "env_variable": "SRCDS_BETAID",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "order": 3
+        },
+        {
+            "name": "Auto Update",
+            "description": "Automatically update the Rust server via SteamCMD on every startup.",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "boolean"
+            ],
+            "order": 4
+        },
+        {
+            "name": "Level",
+            "description": "The world file for Rust to use.",
+            "env_variable": "LEVEL",
+            "default_value": "Procedural Map",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:20"
+            ],
+            "order": 5
+        },
+        {
+            "name": "Description",
+            "description": "The description under your server title. Commonly used for rules & info. Use \\n for newlines.",
+            "env_variable": "DESCRIPTION",
+            "default_value": "Powered by Pelican",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string"
+            ],
+            "order": 6
+        },
+        {
+            "name": "URL",
+            "description": "The URL for your server. This is what comes up when clicking the \"Visit Website\" button.",
+            "env_variable": "SERVER_URL",
+            "default_value": "http://example.com",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "url"
+            ],
+            "order": 7
+        },
+        {
+            "name": "World Size",
+            "description": "The world size for a procedural map.",
+            "env_variable": "WORLD_SIZE",
+            "default_value": "3000",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "integer"
+            ],
+            "order": 8
+        },
+        {
+            "name": "World Seed",
+            "description": "The seed for a procedural map.",
+            "env_variable": "WORLD_SEED",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "order": 9
+        },
+        {
+            "name": "Max Players",
+            "description": "The maximum amount of players allowed in the server at once.",
+            "env_variable": "MAX_PLAYERS",
+            "default_value": "40",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "integer"
+            ],
+            "order": 10
+        },
+        {
+            "name": "Server Image",
+            "description": "The header image for the top of your server listing.",
+            "env_variable": "SERVER_IMG",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "url"
+            ],
+            "order": 11
+        },
+        {
+            "name": "Server Logo",
+            "description": "The circular server logo for the Rust+ app.",
+            "env_variable": "SERVER_LOGO",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "url"
+            ],
+            "order": 12
+        },
+        {
+            "name": "Query Port",
+            "description": "Server Query Port. Can't be the same as Game's primary port.",
+            "env_variable": "QUERY_PORT",
+            "default_value": "27017",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "integer"
+            ],
+            "order": 13
+        },
+        {
+            "name": "RCON Port",
+            "description": "Port for WebRCON connections.",
+            "env_variable": "RCON_PORT",
+            "default_value": "28016",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "integer"
+            ],
+            "order": 14
+        },
+        {
+            "name": "RCON Password",
+            "description": "RCON access password.",
+            "env_variable": "RCON_PASS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "regex:/^[\\w.-]*$/",
+                "max:64"
+            ],
+            "order": 15
+        },
+        {
+            "name": "Save Interval",
+            "description": "Sets the server auto-save interval in seconds.",
+            "env_variable": "SAVEINTERVAL",
+            "default_value": "60",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "integer"
+            ],
+            "order": 16
+        },
+        {
+            "name": "App Port",
+            "description": "Port for the Rust+ App. -1 to disable.",
+            "env_variable": "APP_PORT",
+            "default_value": "28082",
+            "user_viewable": true,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "integer"
+            ],
+            "order": 17
+        },
+        {
+            "name": "Custom Map URL",
+            "description": "Overwrites the map with the one from the direct download URL. Invalid URLs will cause the server to crash.",
+            "env_variable": "MAP_URL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "url"
+            ],
+            "order": 18
+        },
+        {
+            "name": "Server Tags",
+            "description": "Steam server browser keywords (comma-separated, lowercase, max 4 shown). Categories: wipe schedule\n(monthly, biweekly, weekly), difficulty (vanilla, hardcore, softcore), gameplay (pve, roleplay,\ncreative, minigame, training, battlefield, broyale, builds, tut), modding (modded, oxide, carbon),\nregion (na, sa, eu, wa, ea, oc, af). Use one tag per category — see\nhttps://wiki.facepunch.com/rust/server-browser-tags",
+            "env_variable": "SERVER_TAGS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string",
+                "max:128"
+            ],
+            "order": 19
+        },
+        {
+            "name": "Additional Arguments",
+            "description": "Add additional startup parameters to the server.",
+            "env_variable": "ADDITIONAL_ARGS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string"
+            ],
+            "order": 20
+        },
+        {
+            "name": "App ID",
+            "description": "Steam Dedicated Server App ID for Rust.",
+            "env_variable": "SRCDS_APPID",
+            "default_value": "258550",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "string",
+                "in:258550"
+            ],
+            "order": 21
+        }
+    ],
+    "uuid": "9e4f3c1b-7a82-4d6e-b51a-8c2d9f4e7a31"
+}

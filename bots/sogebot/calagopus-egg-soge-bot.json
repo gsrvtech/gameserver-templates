@@ -1,0 +1,57 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "CALA_v1",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/bots/sogebot/calagopus-egg-soge-bot.json"
+    },
+    "exported_at": "2026-12-20T15:03:26+00:00",
+    "author": "eggs@goover.dev",
+    "name": "SogeBot",
+    "description": "sogeBot - Free Twitch Bot built on Node.js https://sogebot.xyz/",
+    "features": [],
+    "docker_images": {
+        "ghcr.io/parkervcp/yolks:nodejs_18": "ghcr.io/parkervcp/yolks:nodejs_18"
+    },
+    "file_denylist": [],
+    "startup_commands": {
+        "Default": "npm start"
+    },
+    "config": {
+        "files": {
+            ".env": {
+                "parser": "properties",
+                "find": {
+                    "PORT": "{{server.build.default.port}}"
+                }
+            }
+        },
+        "startup": {
+            "done": "WebPanel is available at"
+        },
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# Install Script for SogeBot (Pelican Egg)\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\n\nHOME=/mnt/server\nexport HOME\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\nexport DEBIAN_FRONTEND=noninteractive\n\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\n\nGAME_NAME=\"SogeBot\"\nSAFE_NAME=\"${GAME_NAME// /_}_install.log\"\nINSTALL_LOG=\"$HOME/$SAFE_NAME\"\n: > \"$INSTALL_LOG\"\n\nRED=$(tput setaf 1 2>/dev/null || echo \"\")\nGREEN=$(tput setaf 2 2>/dev/null || echo \"\")\nYELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\nBLUE=$(tput setaf 4 2>/dev/null || echo \"\")\nCYAN=$(tput setaf 6 2>/dev/null || echo \"\")\nWHITE=$(tput setaf 7 2>/dev/null || echo \"\")\nBOLD=$(tput bold 2>/dev/null || echo \"\")\nNC=$(tput sgr0 2>/dev/null || echo \"\")\n\nprint_step()  { echo \"${BLUE}│${NC}  ${CYAN}→${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*\" >> \"$INSTALL_LOG\"; }\nprint_ok()    { echo \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [OK] $*\" >> \"$INSTALL_LOG\"; }\nprint_warn()  { echo \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*\" >> \"$INSTALL_LOG\"; }\nprint_error() { echo \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; echo \"$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*\" >> \"$INSTALL_LOG\"; }\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\\n\" \"\" \"GAME INSTALLATION\" \"\"\ngame_name_len=${#GAME_NAME}\ngame_left=$(( (64 - game_name_len) / 2 ))\ngame_right=$(( 64 - game_name_len - game_left ))\nprintf \"${BLUE}║${NC}%*s${WHITE}%s${NC}%*s${BLUE}║${NC}\\n\" \"$game_left\" \"\" \"${GAME_NAME}\" \"$game_right\" \"\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}\"\nprint_step \"Installing required build packages...\"\napt-get update >> \"$INSTALL_LOG\" 2>&1\napt-get install -y --no-install-recommends curl unzip jq python3 build-essential ca-certificates >> \"$INSTALL_LOG\" 2>&1\nprint_ok \"Dependencies ready\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}┌─ ${CYAN}${BOLD}Backup & Cleanup${NC}\"\ncd \"$HOME\"\nexport NODE_OPTIONS=--max-old-space-size=8192\nmkdir -p \"$HOME/.backup\"\n[[ -f \"$HOME/.env\" ]] && cp -f \"$HOME/.env\" \"$HOME/.backup/\" && print_ok \"Backed up .env\"\n[[ -f \"$HOME/sogebot.db\" ]] && cp -f \"$HOME/sogebot.db\" \"$HOME/.backup/\" && print_ok \"Backed up sogebot.db\"\nrm -rf \"$HOME/dest\" \"$HOME/public\" \"$HOME/node_modules\" \"$HOME/tools\"\nprint_ok \"Cleaned old build directories\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}┌─ ${CYAN}${BOLD}Downloading SogeBot${NC}\"\nLATEST_JSON=$(curl -fsSL \"https://api.github.com/repos/sogebot/sogeBot/releases/latest\")\nRELEASES=$(curl -fsSL \"https://api.github.com/repos/sogebot/sogeBot/releases\")\nMATCH=\"sogeBot\"\n\nif [[ -z \"${VERSION:-}\" ]] || [[ \"${VERSION:-}\" == \"latest\" ]]; then\n    DOWNLOAD_LINK=$(printf '%s' \"$LATEST_JSON\" | jq -r --arg m \"$MATCH\" '.assets[].browser_download_url | select(test($m; \"i\"))' | head -n1)\nelse\n    VERSION_CHECK=$(printf '%s' \"$RELEASES\" | jq -r --arg v \"$VERSION\" '.[] | select(.tag_name == $v) | .tag_name' | head -n1)\n    if [[ \"$VERSION\" == \"$VERSION_CHECK\" ]]; then\n        DOWNLOAD_LINK=$(printf '%s' \"$RELEASES\" | jq -r --arg v \"$VERSION\" --arg m \"$MATCH\" '.[] | select(.tag_name == $v) | .assets[].browser_download_url | select(test($m; \"i\"))' | head -n1)\n    else\n        print_warn \"Version $VERSION not found, falling back to latest release\"\n        DOWNLOAD_LINK=$(printf '%s' \"$LATEST_JSON\" | jq -r --arg m \"$MATCH\" '.assets[].browser_download_url | select(test($m; \"i\"))' | head -n1)\n    fi\nfi\n\nprint_step \"Downloading from $DOWNLOAD_LINK...\"\ncurl -fsSL -o \"$HOME/sogeBot.zip\" \"$DOWNLOAD_LINK\"\nunzip -qo \"$HOME/sogeBot.zip\" -d \"$HOME\"\nrm -f \"$HOME/sogeBot.zip\"\nprint_ok \"SogeBot extracted\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}┌─ ${CYAN}${BOLD}Installing Node Dependencies${NC}\"\nprint_step \"Running npm install (this may take a few minutes)...\"\nnpm install --no-audit --no-fund --legacy-peer-deps >> \"$INSTALL_LOG\" 2>&1\nprint_ok \"Dependencies installed\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\\n\" \"\" \"INSTALLATION COMPLETED\" \"\"\necho \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\\n\" \"${GAME_NAME} successfully installed\"\nprintf \"${BLUE}║${NC}  Log: %-57s${BLUE}║${NC}\\n\" \"$INSTALL_LOG\"\nprintf \"${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\\n\" \"https://donate.goover.dev\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\nexit 0",
+            "container": "node:26-trixie-slim",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Version",
+            "description": "Version to install. Latest will install the latest available version.",
+            "env_variable": "VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:20"
+            ],
+            "order": 1
+        }
+    ],
+    "uuid": "de0afcb1-1740-48c1-8580-bed4b1d9f3f0"
+}

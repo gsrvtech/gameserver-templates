@@ -1,0 +1,62 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/apps/uptimekuma/pterodactyl-egg-uptime-kuma.json"
+    },
+    "exported_at": "2026-12-20T15:03:26+00:00",
+    "name": "Uptime Kuma",
+    "author": "eggs@goover.dev",
+    "description": "Uptime Kuma is an easy-to-use self-hosted monitoring tool.",
+    "features": null,
+    "docker_images": {
+        "Uptimekuma": "ghcr.io/pelican-eggs/apps:uptimekuma"
+    },
+    "file_denylist": [],
+    "startup": "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then npm run setup; fi; /usr/local/bin/node /home/container/server/server.js --port={{SERVER_PORT}}",
+    "config": {
+        "files": "{}",
+        "startup": "{\n    \"done\": \"Listening on\"\n}",
+        "logs": "{}",
+        "stop": "^^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# Install Script for Uptime Kuma (Pelican Egg)\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\n\nHOME=/mnt/server\nexport HOME\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\nexport DEBIAN_FRONTEND=noninteractive\n\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\n\nGAME_NAME=\"Uptime Kuma\"\nSAFE_NAME=\"${GAME_NAME// /_}_install.log\"\nINSTALL_LOG=\"$HOME/$SAFE_NAME\"\n: > \"$INSTALL_LOG\"\n\nRED=$(tput setaf 1 2>/dev/null || echo \"\")\nGREEN=$(tput setaf 2 2>/dev/null || echo \"\")\nYELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\nBLUE=$(tput setaf 4 2>/dev/null || echo \"\")\nCYAN=$(tput setaf 6 2>/dev/null || echo \"\")\nWHITE=$(tput setaf 7 2>/dev/null || echo \"\")\nBOLD=$(tput bold 2>/dev/null || echo \"\")\nNC=$(tput sgr0 2>/dev/null || echo \"\")\n\nprint_step()  { echo \"${BLUE}│${NC}  ${CYAN}→${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*\" >> \"$INSTALL_LOG\"; }\nprint_ok()    { echo \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [OK] $*\" >> \"$INSTALL_LOG\"; }\nprint_warn()  { echo \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*\" >> \"$INSTALL_LOG\"; }\nprint_error() { echo \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; echo \"$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*\" >> \"$INSTALL_LOG\"; }\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\\n\" \"\" \"GAME INSTALLATION\" \"\"\ngame_name_len=${#GAME_NAME}\ngame_left=$(( (64 - game_name_len) / 2 ))\ngame_right=$(( 64 - game_name_len - game_left ))\nprintf \"${BLUE}║${NC}%*s${WHITE}%s${NC}%*s${BLUE}║${NC}\\n\" \"$game_left\" \"\" \"${GAME_NAME}\" \"$game_right\" \"\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}\"\nprint_step \"Installing git, curl, build tools...\"\napt-get update >> \"$INSTALL_LOG\" 2>&1\napt-get install -y --no-install-recommends git curl jq file unzip make gcc g++ python3 ca-certificates >> \"$INSTALL_LOG\" 2>&1\nprint_ok \"Dependencies ready\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}┌─ ${CYAN}${BOLD}Installing / Updating Uptime Kuma${NC}\"\ncd \"$HOME\"\ngit config --global --add safe.directory \"$HOME\"\n\nif [[ -d \"$HOME/node_modules\" ]]; then\n    print_step \"Cleaning old node_modules...\"\n    rm -rf \"$HOME/node_modules\"\n    npm cache verify >> \"$INSTALL_LOG\" 2>&1 || true\nfi\n\nif [[ -d \"$HOME/.git\" ]]; then\n    print_step \"Updating existing Uptime Kuma repository...\"\n    npm run setup >> \"$INSTALL_LOG\" 2>&1\n    print_ok \"Uptime Kuma updated\"\nelse\n    print_step \"Cloning Uptime Kuma repository...\"\n    git clone https://github.com/louislam/uptime-kuma.git \"$HOME\" >> \"$INSTALL_LOG\" 2>&1\n    print_step \"Running Uptime Kuma setup...\"\n    npm run setup >> \"$INSTALL_LOG\" 2>&1\n    print_ok \"Uptime Kuma installed\"\nfi\n\nmkdir -p \"$HOME/data\"\nif [[ ! -f \"$HOME/data/kuma.db\" ]] && [[ -f \"$HOME/db/kuma.db\" ]]; then\n    cp \"$HOME/db/kuma.db\" \"$HOME/data/kuma.db\"\n    print_ok \"Initialized default kuma.db\"\nfi\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\\n\" \"\" \"INSTALLATION COMPLETED\" \"\"\necho \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\\n\" \"${GAME_NAME} successfully installed\"\nprintf \"${BLUE}║${NC}  Log: %-57s${BLUE}║${NC}\\n\" \"$INSTALL_LOG\"\nprintf \"${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\\n\" \"https://donate.goover.dev\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\nexit 0",
+            "container": "node:26-trixie-slim",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Auto Update",
+            "description": "",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|boolean",
+            "field_type": "text"
+        },
+        {
+            "name": "Git Repo Address",
+            "description": "GitHub Repo to clone\r\n\r\nI.E. https://github.com/parkervcp/repo_name",
+            "env_variable": "GIT_ADDRESS",
+            "default_value": "https://github.com/louislam/uptime-kuma",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "nullable|string",
+            "field_type": "text"
+        },
+        {
+            "name": "JS file",
+            "description": "The file that starts the app",
+            "env_variable": "JS_FILE",
+            "default_value": "server/server.js",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string",
+            "field_type": "text"
+        }
+    ]
+}

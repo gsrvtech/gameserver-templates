@@ -1,0 +1,262 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "CALA_v1",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/database/mariadb/calagopus-egg-mariadb.json"
+    },
+    "exported_at": "2026-11-29T10:05:00+00:00",
+    "author": "eggs@goover.de",
+    "name": "MariaDB",
+    "description": "Full-featured MariaDB Server Egg for Pelican Panel with multi-version support (10/11/11.4/12/13/LTS/Latest), automatic database/user provisioning, auto-generated credentials, memory-aware InnoDB tuning, and automatic mariadb-upgrade on version changes.",
+    "features": [],
+    "docker_images": {
+        "MariaDB LTS (Recommended)": "ghcr.io/goover/mariadb:lts",
+        "MariaDB Latest": "ghcr.io/goover/mariadb:latest",
+        "MariaDB 13": "ghcr.io/goover/mariadb:13",
+        "MariaDB 12": "ghcr.io/goover/mariadb:12",
+        "MariaDB 11": "ghcr.io/goover/mariadb:11",
+        "MariaDB 11.4 (LTS)": "ghcr.io/goover/mariadb:11.4",
+        "MariaDB 10 (LTS)": "ghcr.io/goover/mariadb:10"
+    },
+    "file_denylist": [],
+    "startup_commands": {
+        "Default": "mariadbd --defaults-file=/home/container/.my.cnf {{EXTRA_ARGS}}"
+    },
+    "config": {
+        "files": {
+            ".my.cnf": {
+                "parser": "file",
+                "find": {
+                    "port =": "port = {{server.allocations.default.port}}",
+                    "bind-address =": "bind-address = {{env.BIND_ADDRESS}}",
+                    "max_connections =": "max_connections = {{env.MAX_CONNECTIONS}}",
+                    "max_allowed_packet =": "max_allowed_packet = {{env.MAX_ALLOWED_PACKET}}",
+                    "character-set-server =": "character-set-server = {{env.CHARACTER_SET}}",
+                    "collation-server =": "collation-server = {{env.COLLATION}}",
+                    "slow_query_log =": "slow_query_log = {{env.SLOW_QUERY_LOG}}"
+                }
+            }
+        },
+        "startup": {
+            "done": "ready for connections."
+        },
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# MariaDB Installscript for Pelican Egg\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\n\nRED=$(tput setaf 1 2>/dev/null || printf '\\033[0;31m')\nGREEN=$(tput setaf 2 2>/dev/null || printf '\\033[0;32m')\nYELLOW=$(tput setaf 3 2>/dev/null || printf '\\033[1;33m')\nBLUE=$(tput setaf 4 2>/dev/null || printf '\\033[0;34m')\nCYAN=$(tput setaf 6 2>/dev/null || printf '\\033[0;36m')\nWHITE=$(tput setaf 7 2>/dev/null || printf '\\033[1;37m')\nBOLD=$(tput bold 2>/dev/null || printf '\\033[1m')\nNC=$(tput sgr0 2>/dev/null || printf '\\033[0m')\n\nprint_step() { printf \"%b\\n\" \"${BLUE}│${NC}  ${CYAN}→${NC} $*\"; }\nprint_ok()   { printf \"%b\\n\" \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; }\n\nclear 2>/dev/null || true\nprintf \"\\n\"\nprintf \"%b\\n\" \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"%b%21s%b%s%b%22s%b\\n\" \"${BLUE}║${NC}\" \"\" \"${YELLOW}${BOLD}\" \"DATABASE INSTALLATION\" \"${NC}\" \"\" \"${BLUE}║${NC}\"\nprintf \"%b%25s%b%s%b%25s%b\\n\" \"${BLUE}║${NC}\" \"\" \"${WHITE}\" \"MariaDB Server\" \"${NC}\" \"\" \"${BLUE}║${NC}\"\nprintf \"%b\\n\" \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\n\nprintf \"\\n%b\\n\" \"${BLUE}┌─ ${CYAN}${BOLD}Directory Setup${NC}\"\nprint_step \"Creating MariaDB directories...\"\nmkdir -p /mnt/server/mariadb \\\n         /mnt/server/run/mariadbd \\\n         /mnt/server/log/mariadb \\\n         /mnt/server/tmp \\\n         /mnt/server/backups\nprint_ok \"Directories ready\"\nprintf \"%b\\n\" \"${BLUE}└─${NC}\"\n\nprintf \"\\n%b\\n\" \"${BLUE}┌─ ${CYAN}${BOLD}Configuration Setup${NC}\"\nif [ ! -f /mnt/server/.my.cnf ]; then\n    print_step \"Creating default /mnt/server/.my.cnf...\"\n    cat > /mnt/server/.my.cnf <<'EOF'\n[client]\nsocket = /home/container/run/mariadbd/mariadbd.sock\ndefault-character-set = utf8mb4\n\n[mariadbd]\nport = 3306\nbind-address = 0.0.0.0\ndatadir = /home/container/mariadb\ntmpdir = /home/container/tmp\nsocket = /home/container/run/mariadbd/mariadbd.sock\npid-file = /home/container/run/mariadbd/mariadbd.pid\n# Logs go to Pelican console (stderr) by default so startup detection works.\n# Uncomment to log to file instead:\n# log-error = /home/container/log/mariadb/error.log\n\n# Character Set & Collation\ncharacter-set-server = utf8mb4\ncollation-server = utf8mb4_unicode_ci\n\n# Performance & Connections\nskip-name-resolve\nmax_connections = 150\nmax_allowed_packet = 64M\ninnodb_buffer_pool_size = 256M\ninnodb_flush_log_at_trx_commit = 2\n\n# Slow Query Log\nslow_query_log = 0\nslow_query_log_file = /home/container/log/mariadb/slow.log\nlong_query_time = 2\nEOF\n    print_ok \"Default .my.cnf created\"\nelse\n    print_ok \"Existing .my.cnf found — keeping configuration\"\nfi\nprintf \"%b\\n\" \"${BLUE}└─${NC}\"\n\nprintf \"\\n\"\nprintf \"%b\\n\" \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"%b%21s%b%s%b%21s%b\\n\" \"${BLUE}║${NC}\" \"\" \"${GREEN}${BOLD}\" \"INSTALLATION COMPLETED\" \"${NC}\" \"\" \"${BLUE}║${NC}\"\nprintf \"%b\\n\" \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"%b  %b %-57s%b\\n\" \"${BLUE}║${NC}\" \"${GREEN}[OK]${NC}\" \"MariaDB Server ready (initializes on first start)\" \"${BLUE}║${NC}\"\nprintf \"%b  Support: %-53s%b\\n\" \"${BLUE}║${NC}\" \"https://goover.dev\" \"${BLUE}║${NC}\"\nprintf \"%b\\n\" \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\nprintf \"\\n\"",
+            "container": "mariadb:lts",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Initial Database Name",
+            "description": "Name of the database to automatically create on first startup (letters, numbers, underscores). Leave empty to skip.",
+            "env_variable": "MYSQL_DATABASE",
+            "default_value": "pelican_db",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string",
+                "max:64"
+            ],
+            "order": 1
+        },
+        {
+            "name": "Database User",
+            "description": "Username to automatically create on first startup with full privileges on the initial database. Leave empty to skip.",
+            "env_variable": "MYSQL_USER",
+            "default_value": "dbuser",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string",
+                "max:32"
+            ],
+            "order": 2
+        },
+        {
+            "name": "Database User Password",
+            "description": "Password for the initial database user. Leave empty to auto-generate a secure 24-character password (saved to .credentials).",
+            "env_variable": "MYSQL_PASSWORD",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string",
+                "max:128"
+            ],
+            "order": 3
+        },
+        {
+            "name": "Root Password",
+            "description": "Password for the MariaDB root account. Leave empty to auto-generate a secure 24-character password (saved to .credentials).",
+            "env_variable": "MYSQL_ROOT_PASSWORD",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string",
+                "max:128"
+            ],
+            "order": 4
+        },
+        {
+            "name": "Allow Remote Root Login",
+            "description": "Allow root login from remote hosts (root@%). Disabled (0) by default for security.",
+            "env_variable": "ALLOW_REMOTE_ROOT",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "boolean"
+            ],
+            "order": 5
+        },
+        {
+            "name": "Allowed User Host",
+            "description": "Host pattern allowed for the initial database user (e.g. % for any host, 127.0.0.1, or 10.0.0.%).",
+            "env_variable": "USER_HOST",
+            "default_value": "%",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:64"
+            ],
+            "order": 6
+        },
+        {
+            "name": "Bind Address",
+            "description": "IP address MariaDB binds to (0.0.0.0 for all IPv4 interfaces, :: for dual-stack IPv4/IPv6).",
+            "env_variable": "BIND_ADDRESS",
+            "default_value": "0.0.0.0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:45"
+            ],
+            "order": 7
+        },
+        {
+            "name": "Max Connections",
+            "description": "Maximum number of simultaneous client connections.",
+            "env_variable": "MAX_CONNECTIONS",
+            "default_value": "150",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "integer",
+                "between:10,10000"
+            ],
+            "order": 8
+        },
+        {
+            "name": "InnoDB Buffer Pool Size",
+            "description": "Memory allocated to the InnoDB buffer pool. Set to \"auto\" to use 50% of SERVER_MEMORY (min 64M), or specify explicitly (e.g. 256M, 1G).",
+            "env_variable": "INNODB_BUFFER_POOL_SIZE",
+            "default_value": "auto",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:16"
+            ],
+            "order": 9
+        },
+        {
+            "name": "Max Allowed Packet",
+            "description": "Maximum size of one packet or generated/intermediate string (e.g. 64M, 256M).",
+            "env_variable": "MAX_ALLOWED_PACKET",
+            "default_value": "64M",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:16"
+            ],
+            "order": 10
+        },
+        {
+            "name": "Default Character Set",
+            "description": "Default server character set (recommended: utf8mb4).",
+            "env_variable": "CHARACTER_SET",
+            "default_value": "utf8mb4",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:32"
+            ],
+            "order": 11
+        },
+        {
+            "name": "Default Collation",
+            "description": "Default server collation (recommended: utf8mb4_unicode_ci).",
+            "env_variable": "COLLATION",
+            "default_value": "utf8mb4_unicode_ci",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:64"
+            ],
+            "order": 12
+        },
+        {
+            "name": "Enable Slow Query Log",
+            "description": "Enable logging of slow queries (> 2s) to /home/container/log/mariadb/slow.log (0 = disabled, 1 = enabled).",
+            "env_variable": "SLOW_QUERY_LOG",
+            "default_value": "0",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "boolean"
+            ],
+            "order": 13
+        },
+        {
+            "name": "Auto-Upgrade on Version Change",
+            "description": "Automatically run mariadb-upgrade when switching to a different MariaDB Docker image version (1 = enabled, 0 = disabled).",
+            "env_variable": "AUTO_UPGRADE",
+            "default_value": "1",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "boolean"
+            ],
+            "order": 14
+        },
+        {
+            "name": "Extra MariaDB Arguments",
+            "description": "Optional additional command-line flags passed directly to mariadbd.",
+            "env_variable": "EXTRA_ARGS",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "nullable",
+                "string",
+                "max:256"
+            ],
+            "order": 15
+        }
+    ],
+    "uuid": "7c4e9a12-3b8f-4d6e-9a21-5f8b3c1d7e4a"
+}

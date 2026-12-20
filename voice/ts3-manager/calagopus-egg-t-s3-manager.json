@@ -1,0 +1,78 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "CALA_v1",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/voice/ts3-manager/calagopus-egg-t-s3-manager.json"
+    },
+    "exported_at": "2026-12-20T15:03:26+00:00",
+    "author": "eggs@goover.dev",
+    "name": "TS3 Manager",
+    "description": "The Open Source Webinterface For TeamSpeak Servers",
+    "features": [],
+    "docker_images": {
+        "ghcr.io/parkervcp/yolks:debian": "ghcr.io/parkervcp/yolks:debian"
+    },
+    "file_denylist": [],
+    "startup_commands": {
+        "Default": "./start_ts3-manager -p ${SERVER_PORT}"
+    },
+    "config": {
+        "files": {},
+        "startup": {
+            "done": "Server listening on"
+        },
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# Install Script for TS3 Manager (Pelican Egg)\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\n\nHOME=/mnt/server\nexport HOME\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\nexport DEBIAN_FRONTEND=noninteractive\n\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\n\nGAME_NAME=\"TS3 Manager\"\nSAFE_NAME=\"${GAME_NAME// /_}_install.log\"\nINSTALL_LOG=\"$HOME/$SAFE_NAME\"\n: > \"$INSTALL_LOG\"\n\nRED=$(tput setaf 1 2>/dev/null || echo \"\")\nGREEN=$(tput setaf 2 2>/dev/null || echo \"\")\nYELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\nBLUE=$(tput setaf 4 2>/dev/null || echo \"\")\nCYAN=$(tput setaf 6 2>/dev/null || echo \"\")\nWHITE=$(tput setaf 7 2>/dev/null || echo \"\")\nBOLD=$(tput bold 2>/dev/null || echo \"\")\nNC=$(tput sgr0 2>/dev/null || echo \"\")\n\nprint_step()  { echo \"${BLUE}│${NC}  ${CYAN}→${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*\" >> \"$INSTALL_LOG\"; }\nprint_ok()    { echo \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [OK] $*\" >> \"$INSTALL_LOG\"; }\nprint_warn()  { echo \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*\" >> \"$INSTALL_LOG\"; }\nprint_error() { echo \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; echo \"$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*\" >> \"$INSTALL_LOG\"; }\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\\n\" \"\" \"GAME INSTALLATION\" \"\"\ngame_name_len=${#GAME_NAME}\ngame_left=$(( (64 - game_name_len) / 2 ))\ngame_right=$(( 64 - game_name_len - game_left ))\nprintf \"${BLUE}║${NC}%*s${WHITE}%s${NC}%*s${BLUE}║${NC}\\n\" \"$game_left\" \"\" \"${GAME_NAME}\" \"$game_right\" \"\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}\"\nprint_step \"Ensuring curl, jq, unzip, tar are installed...\"\napt-get update >> \"$INSTALL_LOG\" 2>&1\napt-get install -y --no-install-recommends curl jq unzip tar ca-certificates >> \"$INSTALL_LOG\" 2>&1\nprint_ok \"Dependencies ready\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}┌─ ${CYAN}${BOLD}Downloading TS3 Manager${NC}\"\ncd \"$HOME\"\nLATEST_VERSION=$(curl -fsSL -H 'Accept: application/json' \"https://github.com/${GITHUB_PACKAGE}/releases/latest\" | jq -r '.tag_name')\n\nif [[ -z \"${VERSION:-}\" ]] || [[ \"${VERSION:-}\" == \"latest\" ]]; then\n    DOWNLOAD_LINK=\"https://github.com/${GITHUB_PACKAGE}/releases/download/${LATEST_VERSION}/${MATCH}-${LATEST_VERSION}\"\nelse\n    DOWNLOAD_LINK=\"https://github.com/${GITHUB_PACKAGE}/releases/download/v${VERSION}/${MATCH}-v${VERSION}\"\nfi\n\nprint_step \"Downloading from $DOWNLOAD_LINK...\"\ncurl -fsSL -o \"$HOME/start_ts3-manager\" \"$DOWNLOAD_LINK\"\nchmod +x \"$HOME/start_ts3-manager\"\nprint_ok \"TS3 Manager binary installed and marked executable\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\\n\" \"\" \"INSTALLATION COMPLETED\" \"\"\necho \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\\n\" \"${GAME_NAME} successfully installed\"\nprintf \"${BLUE}║${NC}  Log: %-57s${BLUE}║${NC}\\n\" \"$INSTALL_LOG\"\nprintf \"${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\\n\" \"https://donate.goover.dev\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\nexit 0",
+            "container": "ghcr.io/pelican-eggs/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "GITHUB_PACKAGE",
+            "description": "",
+            "env_variable": "GITHUB_PACKAGE",
+            "default_value": "joni1802/ts3-manager",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "string",
+                "max:50"
+            ],
+            "order": 1
+        },
+        {
+            "name": "VERSION",
+            "description": "",
+            "env_variable": "VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:30"
+            ],
+            "order": 2
+        },
+        {
+            "name": "MATCH",
+            "description": "",
+            "env_variable": "MATCH",
+            "default_value": "ts3-manager-linux-x64",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "string",
+                "max:50"
+            ],
+            "order": 3
+        }
+    ],
+    "uuid": "f9e543c3-e8a5-4fb8-954b-f4b64c705ee3"
+}

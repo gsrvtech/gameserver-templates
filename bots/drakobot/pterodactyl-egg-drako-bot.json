@@ -1,14 +1,14 @@
 {
-    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
     "meta": {
         "version": "PTDL_v2",
-        "update_url": null
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/bots/drakobot/pterodactyl-egg-drako-bot.json"
     },
-    "exported_at": "2026-09-12T17:34:52+02:00",
+    "exported_at": "2026-09-12T15:34:52+00:00",
     "name": "Drako Bot",
     "author": "eggs@goover.dev",
     "description": "Egg for Drako Discord Bot",
-    "features": [],
+    "features": null,
     "docker_images": {
         "ghcr.io/goover/bots:nodemongo": "ghcr.io/goover/bots:nodemongo",
         "ghcr.io/goover/bots:nodemongo83": "ghcr.io/goover/bots:nodemongo83",
@@ -42,16 +42,6 @@
             "field_type": "text"
         },
         {
-            "name": "MongoDB Port",
-            "description": "Port on which MongoDB listens. Change per server instance to run multiple bots on the same node.",
-            "env_variable": "MONGO_PORT",
-            "default_value": "27017",
-            "user_viewable": true,
-            "user_editable": true,
-            "rules": "required|numeric|min:1024|max:65535",
-            "field_type": "text"
-        },
-        {
             "name": "MongoDB Database",
             "description": "MongoDB database name used by the bot.",
             "env_variable": "MONGO_DB",
@@ -59,6 +49,16 @@
             "user_viewable": true,
             "user_editable": true,
             "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "MongoDB Port",
+            "description": "Port on which MongoDB listens. Change per server instance to run multiple bots on the same node.",
+            "env_variable": "MONGO_PORT",
+            "default_value": "27017",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|numeric|min:1024|max:65535",
             "field_type": "text"
         },
         {

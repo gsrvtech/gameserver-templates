@@ -1,0 +1,60 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "CALA_v1",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/games/among-us/calagopus-egg-among-us--impostor-server.json"
+    },
+    "exported_at": "2026-12-20T15:03:26+00:00",
+    "author": "eggs@goover.dev",
+    "name": "Among Us - Impostor Server",
+    "description": "Impostor is one of the first Among Us private servers, written in C#.\r\n\r\nThere are no special features at this moment, the goal is aiming to be as close as possible to the real server, for now. In a later stage, making modifications to game logic by modifying GameData packets can be looked at.",
+    "features": [],
+    "docker_images": {
+        "Dotnet_8": "ghcr.io/parkervcp/yolks:dotnet_8",
+        "Dotnet_7": "ghcr.io/parkervcp/yolks:dotnet_7",
+        "Dotnet_6": "ghcr.io/parkervcp/yolks:dotnet_6"
+    },
+    "file_denylist": [],
+    "startup_commands": {
+        "Default": "./Impostor.Server"
+    },
+    "config": {
+        "files": {
+            "config.json": {
+                "parser": "json",
+                "find": {
+                    "Server.PublicPort": "{{server.allocations.default.port}}",
+                    "Server.ListenPort": "{{server.allocations.default.port}}"
+                }
+            }
+        },
+        "startup": {
+            "done": "Matchmaker is listening on"
+        },
+        "stop": "^^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# Install Script for Among Us - Impostor Server (Pelican Egg)\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\n\nHOME=/mnt/server\nexport HOME\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\nexport DEBIAN_FRONTEND=noninteractive\n\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\n\nGAME_NAME=\"Among Us - Impostor Server\"\nSAFE_NAME=\"${GAME_NAME// /_}_install.log\"\nINSTALL_LOG=\"$HOME/$SAFE_NAME\"\n: > \"$INSTALL_LOG\"\n\nRED=$(tput setaf 1 2>/dev/null || echo \"\")\nGREEN=$(tput setaf 2 2>/dev/null || echo \"\")\nYELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\nBLUE=$(tput setaf 4 2>/dev/null || echo \"\")\nCYAN=$(tput setaf 6 2>/dev/null || echo \"\")\nWHITE=$(tput setaf 7 2>/dev/null || echo \"\")\nBOLD=$(tput bold 2>/dev/null || echo \"\")\nNC=$(tput sgr0 2>/dev/null || echo \"\")\n\nprint_step()  { echo \"${BLUE}│${NC}  ${CYAN}→${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*\" >> \"$INSTALL_LOG\"; }\nprint_ok()    { echo \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [OK] $*\" >> \"$INSTALL_LOG\"; }\nprint_warn()  { echo \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*\" >> \"$INSTALL_LOG\"; }\nprint_error() { echo \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; echo \"$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*\" >> \"$INSTALL_LOG\"; }\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\\n\" \"\" \"GAME INSTALLATION\" \"\"\ngame_name_len=${#GAME_NAME}\ngame_left=$(( (64 - game_name_len) / 2 ))\ngame_right=$(( 64 - game_name_len - game_left ))\nprintf \"${BLUE}║${NC}%*s${WHITE}%s${NC}%*s${BLUE}║${NC}\\n\" \"$game_left\" \"\" \"${GAME_NAME}\" \"$game_right\" \"\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Dependencies${NC}\"\nprint_step \"Ensuring curl, jq, tar are installed...\"\napt-get update >> \"$INSTALL_LOG\" 2>&1\napt-get install -y --no-install-recommends curl jq tar ca-certificates >> \"$INSTALL_LOG\" 2>&1\nprint_ok \"Dependencies ready\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}┌─ ${CYAN}${BOLD}Downloading Impostor Server${NC}\"\ncd \"$HOME\"\nMATCH=$([[ \"$(uname -m)\" == \"x86_64\" ]] && echo \"linux-x64\" || echo \"linux-arm64\")\nLATEST_JSON=$(curl -fsSL \"https://api.github.com/repos/Impostor/Impostor/releases/latest\")\nRELEASES=$(curl -fsSL \"https://api.github.com/repos/Impostor/Impostor/releases\")\n\nif [[ -z \"${VERSION:-}\" ]] || [[ \"${VERSION:-}\" == \"latest\" ]]; then\n    DOWNLOAD_URL=$(printf '%s' \"$LATEST_JSON\" | jq -r --arg m \"$MATCH\" '.assets[].browser_download_url | select(test($m; \"i\"))' | head -n1)\nelse\n    VERSION_CHECK=$(printf '%s' \"$RELEASES\" | jq -r --arg v \"$VERSION\" '.[] | select(.tag_name == $v) | .tag_name' | head -n1)\n    if [[ \"$VERSION\" == \"$VERSION_CHECK\" ]]; then\n        DOWNLOAD_URL=$(printf '%s' \"$RELEASES\" | jq -r --arg v \"$VERSION\" --arg m \"$MATCH\" '.[] | select(.tag_name == $v) | .assets[].browser_download_url | select(test($m; \"i\"))' | head -n1)\n    else\n        print_warn \"Version $VERSION not found, falling back to latest release\"\n        DOWNLOAD_URL=$(printf '%s' \"$LATEST_JSON\" | jq -r --arg m \"$MATCH\" '.assets[].browser_download_url | select(test($m; \"i\"))' | head -n1)\n    fi\nfi\n\nif [[ -z \"${DOWNLOAD_URL:-}\" ]]; then\n    print_error \"Could not resolve download URL for architecture $MATCH\"\n    exit 1\nfi\n\nprint_step \"Downloading from $DOWNLOAD_URL...\"\ncurl -fsSL -o \"$HOME/impostor-server.tar.gz\" \"$DOWNLOAD_URL\"\nprint_ok \"Archive downloaded\"\n\nprint_step \"Extracting Impostor Server...\"\ntar -xzf \"$HOME/impostor-server.tar.gz\" -C \"$HOME\"\nrm -f \"$HOME/impostor-server.tar.gz\"\nchmod +x \"$HOME/Impostor.Server\"\nprint_ok \"Impostor Server extracted and ready\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\\n\" \"\" \"INSTALLATION COMPLETED\" \"\"\necho \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\\n\" \"${GAME_NAME} successfully installed\"\nprintf \"${BLUE}║${NC}  Log: %-57s${BLUE}║${NC}\\n\" \"$INSTALL_LOG\"\nprintf \"${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\\n\" \"https://donate.goover.dev\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\nexit 0",
+            "container": "ghcr.io/pelican-eggs/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Download Version",
+            "description": "Version to Download. Leave latest for the latest release.\r\n\r\nFind all releases at https://github.com/Impostor/Impostor/releases\r\nNote: versions start with a v, example: v1.8.0",
+            "env_variable": "VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string",
+                "max:30"
+            ],
+            "order": 1
+        }
+    ],
+    "uuid": "0693efe8-b3a5-44ec-a3af-3c4d8a4aa431"
+}

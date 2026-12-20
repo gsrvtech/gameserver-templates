@@ -1,0 +1,81 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "CALA_v1",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/bots/razorbot/calagopus-egg-razor-bot.json"
+    },
+    "exported_at": "2025-12-29T14:15:17+00:00",
+    "author": "eggs@goover.dev",
+    "name": "Razor Bot",
+    "description": "Egg for Razor Bot",
+    "features": [],
+    "docker_images": {
+        "ghcr.io/goover/bots:nodemongo83": "ghcr.io/goover/bots:nodemongo83",
+        "ghcr.io/goover/bots:nodemongo": "ghcr.io/goover/bots:nodemongo",
+        "ghcr.io/goover/bots:nodemongo8": "ghcr.io/goover/bots:nodemongo8",
+        "ghcr.io/goover/bots:nodemongo7": "ghcr.io/goover/bots:nodemongo7"
+    },
+    "file_denylist": [],
+    "startup_commands": {
+        "Default": "if [ -f /home/container/package.json ]; then npm install; fi; node /home/container/{{JS_FILE}}",
+        "Clear dashboard": "npm run clear_dashboard"
+    },
+    "config": {
+        "files": {},
+        "startup": {
+            "done": "RazorBot is up and running."
+        },
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# RazorBot Install Script (Pelican / Pterodactyl)\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\n\nexport HOME=\"/mnt/server\"\nexport DEBIAN_FRONTEND=noninteractive\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\n\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\ncd \"$HOME\"\n\nINSTALL_LOG=\"$HOME/RazorBot_install.log\"\n: > \"$INSTALL_LOG\"\n\nRED=$(tput setaf 1 2>/dev/null || echo \"\")\nGREEN=$(tput setaf 2 2>/dev/null || echo \"\")\nYELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\nBLUE=$(tput setaf 4 2>/dev/null || echo \"\")\nCYAN=$(tput setaf 6 2>/dev/null || echo \"\")\nWHITE=$(tput setaf 7 2>/dev/null || echo \"\")\nBOLD=$(tput bold 2>/dev/null || echo \"\")\nNC=$(tput sgr0 2>/dev/null || echo \"\")\n\nprint_step()  { echo \"${BLUE}│${NC}  ${CYAN}→${NC} $*\";  echo \"$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*\"  >> \"$INSTALL_LOG\"; }\nprint_ok()    { echo \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [OK] $*\"    >> \"$INSTALL_LOG\"; }\nprint_warn()  { echo \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*\" >> \"$INSTALL_LOG\"; }\nprint_error() { echo \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; echo \"$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*\" >> \"$INSTALL_LOG\"; }\n\nclear 2>/dev/null || true\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%24s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\\n\" \"\" \"BOT INSTALLATION\" \"\"\nprintf \"${BLUE}║${NC}%28s${WHITE}%s${NC}%28s${BLUE}║${NC}\\n\" \"\" \"RazorBot\" \"\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}System Dependencies${NC}\"\nprint_step \"Installing build tools, Python 3, Git, and tar...\"\napt-get update -yqq >> \"$INSTALL_LOG\" 2>&1\napt-get install -yqq --no-install-recommends build-essential libtool python3 git tar ca-certificates >> \"$INSTALL_LOG\" 2>&1\napt-get clean && rm -rf /var/lib/apt/lists/*\nprint_ok \"System dependencies installed\"\necho \"${BLUE}└─${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Node.js / npm Setup${NC}\"\nprint_step \"Updating npm to latest...\"\nnpm install -g --force npm@latest >> \"$INSTALL_LOG\" 2>&1\nprint_ok \"npm version: $(npm --version)\"\necho \"${BLUE}└─${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}MongoDB Data Protection${NC}\"\nREINSTALL=false\nif [[ -d \"$HOME/mongodb\" ]]; then\n    print_step \"Backing up existing MongoDB directory...\"\n    tar --exclude='*.tar.gz' -czf /tmp/mongodb_backup.tar.gz -C \"$HOME\" mongodb/ >> \"$INSTALL_LOG\" 2>&1\n    print_ok \"MongoDB backup created ($(du -h /tmp/mongodb_backup.tar.gz | cut -f1))\"\n    REINSTALL=true\nelse\n    mkdir -p \"$HOME/mongodb\"\n    print_ok \"Fresh install: created /home/container/mongodb\"\nfi\necho \"${BLUE}└─${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Node.js Dependencies${NC}\"\nif [[ -f \"$HOME/package-lock.json\" ]]; then\n    print_step \"Installing production dependencies (npm ci)...\"\n    npm ci --omit=dev >> \"$INSTALL_LOG\" 2>&1\n    print_ok \"npm ci completed\"\nelif [[ -f \"$HOME/package.json\" ]]; then\n    print_step \"Installing production dependencies (npm install)...\"\n    npm install --omit=dev >> \"$INSTALL_LOG\" 2>&1\n    print_ok \"npm install completed\"\nelse\n    print_warn \"No package.json found — upload your bot files and restart\"\nfi\n\nif [[ \"$REINSTALL\" == \"true\" && -f /tmp/mongodb_backup.tar.gz ]]; then\n    print_step \"Restoring MongoDB backup...\"\n    tar -xzf /tmp/mongodb_backup.tar.gz -C \"$HOME\" >> \"$INSTALL_LOG\" 2>&1\n    rm -f /tmp/mongodb_backup.tar.gz\n    print_ok \"MongoDB backup restored\"\nfi\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\\n\" \"\" \"INSTALLATION COMPLETED\" \"\"\necho \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\\n\" \"RazorBot successfully installed\"\nprintf \"${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\\n\" \"https://dsc.gg/goover\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\nexit 0\n",
+            "container": "ghcr.io/goover/installers:nodejs",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "JS file",
+            "description": "The file that starts the app",
+            "env_variable": "JS_FILE",
+            "default_value": "index.js",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": [
+                "required",
+                "string"
+            ],
+            "order": 1
+        },
+        {
+            "name": "MongoDB Port",
+            "description": "Port on which MongoDB listens. Change per server instance to run multiple bots on the same node.",
+            "env_variable": "MONGO_PORT",
+            "default_value": "27017",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "numeric",
+                "min:1024",
+                "max:65535"
+            ],
+            "order": 2
+        },
+        {
+            "name": "MongoDB Database",
+            "description": "MongoDB database name used by the bot.",
+            "env_variable": "MONGO_DB",
+            "default_value": "botdb",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": [
+                "required",
+                "string"
+            ],
+            "order": 3
+        }
+    ],
+    "uuid": "338847e6-0b20-4d25-b84f-589f23e05961"
+}

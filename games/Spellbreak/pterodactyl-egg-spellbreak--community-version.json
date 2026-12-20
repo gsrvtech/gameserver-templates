@@ -1,0 +1,72 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY EGG-CONVERTER-ACTION",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/games/Spellbreak/pterodactyl-egg-spellbreak--community-version.json"
+    },
+    "exported_at": "2026-05-18T13:22:47+00:00",
+    "name": "Spellbreak- Community Version",
+    "author": "eggs@goover.de",
+    "description": "Spellbreak- Community Version",
+    "features": null,
+    "docker_images": {
+        "Wine Staging": "ghcr.io/goover/wine:staging"
+    },
+    "file_denylist": [],
+    "startup": "wine ./g3/Binaries/Win64/g3Server-Win64-Test.exe Alpha_Resculpt?game={{GAME}} -PORT={{SERVER_PORT}}",
+    "config": {
+        "files": "{}",
+        "startup": "{\n    \"done\": \" Game Engine Initialized.\"\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\n# ------------------------------------------------\n# Spellbreak Community Version Install Script (Pelican / Pterodactyl)\n# License: AGPLv3\n# Author: gOOvER (https://dsc.gg/goover)\n# Donate: https://donate.goover.dev\n# ------------------------------------------------\n\nset -euo pipefail\n\nexport HOME=\"/mnt/server\"\nexport DEBIAN_FRONTEND=noninteractive\nexport LANG=C.UTF-8\nexport LANGUAGE=C.UTF-8\nexport LC_ALL=C.UTF-8\n\nmkdir -p \"$HOME\"\nchown -R root:root \"$HOME\" 2>/dev/null || true\ncd \"$HOME\"\n\nINSTALL_LOG=\"$HOME/Spellbreak_install.log\"\n: > \"$INSTALL_LOG\"\n\nRED=$(tput setaf 1 2>/dev/null || echo \"\")\nGREEN=$(tput setaf 2 2>/dev/null || echo \"\")\nYELLOW=$(tput setaf 3 2>/dev/null || echo \"\")\nBLUE=$(tput setaf 4 2>/dev/null || echo \"\")\nCYAN=$(tput setaf 6 2>/dev/null || echo \"\")\nWHITE=$(tput setaf 7 2>/dev/null || echo \"\")\nBOLD=$(tput bold 2>/dev/null || echo \"\")\nNC=$(tput sgr0 2>/dev/null || echo \"\")\n\nprint_step()  { echo \"${BLUE}│${NC}  ${CYAN}→${NC} $*\";  echo \"$(date '+%Y-%m-%d %H:%M:%S') [STEP] $*\"  >> \"$INSTALL_LOG\"; }\nprint_ok()    { echo \"${BLUE}│${NC}  ${GREEN}✓${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [OK] $*\"    >> \"$INSTALL_LOG\"; }\nprint_warn()  { echo \"${BLUE}│${NC}  ${YELLOW}⚠${NC} $*\"; echo \"$(date '+%Y-%m-%d %H:%M:%S') [WARN] $*\" >> \"$INSTALL_LOG\"; }\nprint_error() { echo \"${BLUE}│${NC}  ${RED}✗${NC} $*\" >&2; echo \"$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*\" >> \"$INSTALL_LOG\"; }\n\nclear 2>/dev/null || true\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\\n\" \"\" \"GAME INSTALLATION\" \"\"\nprintf \"${BLUE}║${NC}%18s${WHITE}%s${NC}%18s${BLUE}║${NC}\\n\" \"\" \"Spellbreak Community Version\" \"\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Pre-flight Checks${NC}\"\nif [[ -z \"${API_KEY:-}\" ]]; then\n    print_error \"API_KEY is missing in egg variables (itch.io API key required)\"\n    echo \"${BLUE}└─${NC}\"\n    exit 1\nfi\nprint_ok \"itch.io API key provided\"\necho \"${BLUE}└─${NC}\"\necho \"\"\n\necho \"${BLUE}┌─ ${CYAN}${BOLD}Downloading Spellbreak Server${NC}\"\nprint_step \"Downloading via itch-dl (this may take a few minutes)...\"\nitch-dl https://sbcommunity.itch.io/spellbreak-community-version     --filter-files-regex \"^spellbreak.*server.*windows\\.zip$\"     --api-key \"${API_KEY}\" >> \"$INSTALL_LOG\" 2>&1\nprint_ok \"Download finished\"\n\nprint_step \"Extracting server archive...\"\nZIP_FILE=\"$HOME/sbcommunity/spellbreak-community-version/files/spellbreak-community-version-server-windows.zip\"\nif [[ ! -f \"$ZIP_FILE\" ]]; then\n    print_error \"Downloaded archive not found at ${ZIP_FILE}\"\n    echo \"${BLUE}└─${NC}\"\n    exit 1\nfi\nmv -f \"$ZIP_FILE\" \"$HOME/spellbreak-community-version-server-windows.zip\"\nunzip -o \"$HOME/spellbreak-community-version-server-windows.zip\" -d \"$HOME\" >> \"$INSTALL_LOG\" 2>&1\nrm -rf \"$HOME/sbcommunity\" \"$HOME/spellbreak-community-version-server-windows.zip\"\nprint_ok \"Spellbreak server extracted\"\necho \"${BLUE}└─${NC}\"\n\necho \"\"\necho \"${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}\"\nprintf \"${BLUE}║${NC}%21s${GREEN}${BOLD}%s${NC}%21s${BLUE}║${NC}\\n\" \"\" \"INSTALLATION COMPLETED\" \"\"\necho \"${BLUE}╠════════════════════════════════════════════════════════════════╣${NC}\"\nprintf \"${BLUE}║${NC}  ${GREEN}[OK]${NC} %-57s${BLUE}║${NC}\\n\" \"Spellbreak Community Version successfully installed\"\nprintf \"${BLUE}║${NC}  Support: %-53s${BLUE}║${NC}\\n\" \"https://dsc.gg/goover\"\necho \"${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}\"\necho \"\"\nexit 0",
+            "container": "ghcr.io/goover/installers:python",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "API Key",
+            "description": "",
+            "env_variable": "API_KEY",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string",
+            "field_type": "text"
+        },
+        {
+            "name": "GAMEMODE",
+            "description": "",
+            "env_variable": "GAME",
+            "default_value": "Duo",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "in:Duo,Solo,Squad,Capture",
+            "field_type": "text"
+        },
+        {
+            "name": "WINEDEBUG",
+            "description": "",
+            "env_variable": "WINEDEBUG",
+            "default_value": "-all",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "nullable|string",
+            "field_type": "text"
+        },
+        {
+            "name": "WINETRICKS_RUN",
+            "description": "",
+            "env_variable": "WINETRICKS_RUN",
+            "default_value": "vcrun2022",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "nullable|string",
+            "field_type": "text"
+        }
+    ]
+}
