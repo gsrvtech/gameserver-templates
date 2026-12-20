@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Created 20 missing per-egg `README.md` files, `CONTRIBUTORS.md`, `CHANGELOG.md`, and `.github/assets/` branding files.
 
 ### Changed
+- Upgraded all 9 remaining older SteamCMD template eggs (`7d2d`, `abionicfactor`, `aloft`, `arksa`, `aska`, `echosofelysium`, `motortown`, `sonsoftheforest`, `starrupture`) to the latest `_scripts/egg-install-script.sh` template (including the SteamCMD self-update bootstrap fix & `copy_game_libs()`) and added the unified header box to `games/cybermp`.
 - Replaced all remaining `ghcr.io/parkervcp/*` and `ghcr.io/pelican-eggs/*` runtime & installer Docker images across all Pelican YAML eggs and READMEs with `ghcr.io/goover/*` images (`wine:staging`, `wine:stable`, `apps:uptimekuma`, `bots:sogebot`, `games:thefront`, `dotnet:6/7/8`, `java:8`, `debian:13-trixie`, `steamcmd:debian/ubuntu/mono`, `installers:debian`).
 - Rebuilt root `README.md` with full categorized catalog of all eggs (Pelican, Pterodactyl & Calagopus links), updated badges, and links to `goover-dev/custom-egg-repos`, `goover-dev/egg-converter-action`, and `goover-dev/rcon-cli`.
 - Updated 34 existing per-egg `README.md` files to replace legacy `switchblade.xyz` / `discord.gg/raurR4vshX` links with `https://dsc.gg/goover` and include direct download links for Pelican, Pterodactyl, and Calagopus formats.

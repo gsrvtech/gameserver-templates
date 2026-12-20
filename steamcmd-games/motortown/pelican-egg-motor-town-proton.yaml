@@ -1,22 +1,22 @@
 _comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
 meta:
   version: PLCN_v3
-  update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/motortown/pelican-egg-motor-town-proton.yaml'
+  update_url: https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/motortown/pelican-egg-motor-town-proton.yaml
 exported_at: '2025-01-24T12:18:49+00:00'
 name: MotorTown - Proton
-author: 'eggs@goover.dev'
+author: eggs@goover.dev
 uuid: 5cce938c-20d9-4617-acc1-4396ecc8775c
-description: 'Enjoy realistic driving in the open world. Relaxing cargo deliveries or driving buses and taxis will give you enough money to buy new cars and parts. You can test your driving skills at the race track. It''s all about pure driving pleasure!'
+description: Enjoy realistic driving in the open world. Relaxing cargo deliveries or driving buses and taxis will give you enough money to buy new cars and parts. You can test your driving skills at the race track. It's all about pure driving pleasure!
 icon: null
 tags:
-- motortown
+  - motortown
 features:
-- steam_disk_space
+  - steam_disk_space
 docker_images:
-  'ghcr.io/goover/steam:proton': 'ghcr.io/goover/steam:proton'
-file_denylist: {  }
+  ghcr.io/goover/steam:proton: ghcr.io/goover/steam:proton
+file_denylist: {}
 startup_commands:
-  Default: 'export SDL_VIDEODRIVER=x11; proton run ./MotorTown/Binaries/Win64/MotorTownServer-Win64-Shipping.exe Jeju_World?listen -server -log -useperfthreads -Port={{SERVER_PORT}} -QueryPort={{QUERY_PORT}} & MT_PID=$! ; tail -c0 -F ./MotorTown/Saved/ServerLog/motortown.log --pid=$MT_PID'
+  Default: export SDL_VIDEODRIVER=x11; proton run ./MotorTown/Binaries/Win64/MotorTownServer-Win64-Shipping.exe Jeju_World?listen -server -log -useperfthreads -Port={{SERVER_PORT}} -QueryPort={{QUERY_PORT}} & MT_PID=$! ; tail -c0 -F ./MotorTown/Saved/ServerLog/motortown.log --pid=$MT_PID
 config:
   files:
     DedicatedServerConfig.json:
@@ -70,7 +70,7 @@ config:
         GameDataValidation.bAllowBalanceTableMismatch: '{{env.ALLOW_BALANCE_MISMATCH}}'
   startup:
     done: 'fsync: up and running.'
-  logs: {  }
+  logs: {}
   stop: ^C
 scripts:
   installation:
@@ -91,7 +91,7 @@ scripts:
       HOME=/mnt/server
       export HOME
 
-      # Ensure /mnt/server exists (never touch read-only /mnt/install)
+      # Ensure /mnt/server exists (never touch /mnt/install which is mounted read-only)
       mkdir -p "$HOME"
       chown -R root:root "$HOME" 2>/dev/null || true
 
@@ -866,8 +866,6 @@ scripts:
           # Remove temporary files silently
           rm -f /tmp/steamcmd.tar.gz /tmp/depotdownloader.zip /tmp/steam_output.log 2>/dev/null || true
           
-          # Clean up any leftover processes
-          
           # Clear sensitive variables
           unset STEAM_PASS STEAM_AUTH
           
@@ -896,59 +894,39 @@ scripts:
           # Create a temporary file to capture the exit code
           local exit_code_file="/tmp/steam_exit_$$.code"
           
-          # Execute command with proper exit code handling
-          {
-              "${cmd_array[@]}" 2>&1
-              echo $? > "$exit_code_file"
-          } | while IFS= read -r line; do
+          # Execute command with proper exit code handling under set -euo pipefail
+          set +e
+          "${cmd_array[@]}" 2>&1 | while IFS= read -r line; do
               # Save raw line to temp file
               echo "$line" >> "$temp_output"
               
               # Remove ANSI escape codes for cleaner logging
               local clean_line
-              clean_line=$(echo "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g' | sed 's/(B\[m//g')
+              clean_line=$(printf '%s\n' "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g; s/\(B\[m//g')
               
               # Skip banner messages, license info, and other non-error messages
-              if [[ "$clean_line" =~ (Image by gOOvER|dsc.gg/goover|LICENSED UNDER|Redirecting stderr) ]] || \
+              if [[ "$clean_line" =~ (Image by gOOvER|discord\.goover\.dev|dsc\.gg/goover|LICENSED UNDER|Redirecting stderr) ]] || \
                  [[ "$clean_line" =~ ^[[:space:]]*$ ]]; then
                   continue
               fi
               
-              # Log relevant lines (filtered) to file
-              if ! echo "$clean_line" | grep -qiE "password|auth|token|secret"; then
-                  # Only log errors, warnings, progress, and important messages
-                  if [[ "$clean_line" =~ (ERROR|Failed|Warning|Success|Update|Downloading|Validating|progress|Installing|Loading) ]] || \
-                     [[ "$clean_line" =~ ^\ *\[.*\] ]] || \
-                     [[ "$clean_line" =~ "Depot download" ]] || \
-                     [[ "$clean_line" =~ "Connecting" ]] || \
-                     [[ "$clean_line" =~ "Waiting" ]] || \
-                     [[ "$clean_line" =~ "App" ]] || \
-                     [[ "$clean_line" =~ "state" ]]; then
-                      echo "$clean_line" >> "$INSTALL_LOG" 2>/dev/null || true
-                  fi
+              if printf '%s\n' "$clean_line" | grep -qiE "password|auth|token|secret"; then
+                  continue
               fi
               
-              # Show progress lines on screen (update%, downloading, validating, installing)
-              if [[ "$clean_line" =~ (Update|Downloading|Validating|Installing|Loading|progress|state|[0-9]+%) ]] || \
-                 [[ "$clean_line" =~ ^\ *\[.*\] ]] || \
-                 [[ "$clean_line" =~ "Success" ]] || \
-                 [[ "$clean_line" =~ "Depot download" ]] || \
-                 [[ "$clean_line" =~ "App.*[0-9]+" ]]; then
-                  # Filter out sensitive information before display
-                  if ! echo "$clean_line" | grep -qiE "password|auth|token|secret|login"; then
+              echo "$clean_line" >> "$INSTALL_LOG" 2>/dev/null || true
+              
+              # Show progress & error lines on screen (never swallow errors)
+              if printf '%s\n' "$clean_line" | grep -qiE "update|downloading|validating|installing|loading|progress|state|success|depot download|error|fail|warn|unable|cannot|denied|invalid|missing|no data|no space|timeout|app.*[0-9]+|[0-9]+%" || \
+                 [[ "$clean_line" =~ ^\ *\[.*\] ]]; then
+                  if ! printf '%s\n' "$clean_line" | grep -qiE "login"; then
                       printf "${BLUE}│${NC}  ${WHITE}%s${NC}\n" "$clean_line"
                   fi
               fi
           done
-          
-          # Read the exit code from the file
-          if [[ -f "$exit_code_file" ]]; then
-              exit_code=$(cat "$exit_code_file")
-              rm -f "$exit_code_file"
-          else
-              # If file doesn't exist, assume failure
-              exit_code=1
-          fi
+          exit_code="${PIPESTATUS[0]}"
+          set -e
+          rm -f "$exit_code_file"
           
           # Clean up temporary file
           rm -f "$temp_output"
@@ -1162,11 +1140,15 @@ scripts:
               exit 1
           fi
 
-          print_step "Installing $GAME_NAME..."
+          print_step "Bootstrapping SteamCMD self-update..."
           cd "$STEAMCMD_DIR"
+          # First run self-updates steamcmd.sh in-place; on bind/overlay mounts bash may exit 2
+          # ("error reading input file: No data available") after overwriting the script.
+          ./steamcmd.sh +quit >> "$INSTALL_LOG" 2>&1 || true
+          print_ok "SteamCMD ready"
 
-          # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
-          ./steamcmd.sh +quit >/dev/null 2>&1 || true
+          print_step "Installing $GAME_NAME..."
+
           # Build SteamCMD command array
           declare -a steam_cmd=(
               "./steamcmd.sh"
@@ -1427,600 +1409,600 @@ scripts:
       echo ""
 
       exit 0
-    container: 'ghcr.io/goover/installers:debian'
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
-- name: '[SERVER] SteamAPPID'
-  description: 'Do not edit!'
-  env_variable: STEAM_APPID
-  default_value: '2223650'
-  user_viewable: false
-  user_editable: false
-  rules:
-  - required
-  - string
-  sort: 11
-- name: '[SERVER] Max Players'
-  description: ''
-  env_variable: MAX_PLAYERS
-  default_value: '10'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - numeric
-  sort: 4
-- name: '[SERVER] Server Name'
-  description: ''
-  env_variable: SRV_NAME
-  default_value: egg by discord.goover.dev
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'max:128'
-  sort: 3
-- name: '[SERVER] Server Password'
-  description: 'If specified, players must provide this password to join the server.'
-  env_variable: SRV_PW
-  default_value: ''
-  user_viewable: true
-  user_editable: true
-  rules:
-  - nullable
-  - alpha_dash
-  - 'between:1,30'
-  sort: 5
-- name: '[STEAM] Steam Username'
-  description: Steam account username to download the dedicated server.
-  env_variable: STEAM_USER
-  default_value: ''
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  sort: 1
-- name: '[STEAM] Steam Password'
-  description: Steam account password.
-  env_variable: STEAM_PASS
-  default_value: ''
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  sort: 2
-- name: '[STEAM] WINDOWS_INSTALL'
-  description: ''
-  env_variable: WINDOWS_INSTALL
-  default_value: '1'
-  user_viewable: false
-  user_editable: false
-  rules:
-  - required
-  - 'in:1'
-  sort: 10
-- name: '[STEAM] Steamworks SDK'
-  description: 'Download Steamworks SDK Redistributable (app 1007) for SteamSockets support.'
-  env_variable: STEAM_SDK
-  default_value: '1'
-  user_viewable: false
-  user_editable: false
-  rules:
-  - required
-  - 'in:1'
-  sort: 55
-- name: '[SERVER] Query Port'
-  description: ''
-  env_variable: QUERY_PORT
-  default_value: ''
-  user_viewable: true
-  user_editable: false
-  rules:
-  - required
-  - integer
-  - 'between:1024,65535'
-  sort: 6
-- name: '[STEAM] Steam Branch'
-  description: ''
-  env_variable: STEAM_BETAID
-  default_value: test
-  user_viewable: false
-  user_editable: false
-  rules:
-  - required
-  - string
-  - 'max:20'
-  sort: 8
-- name: '[STEAM] Steam Beta Password'
-  description: ''
-  env_variable: STEAM_BETAPASS
-  default_value: motortowndedi
-  user_viewable: false
-  user_editable: false
-  rules:
-  - required
-  - string
-  sort: 9
-- name: '[SERVER] Auto update the server'
-  description: ''
-  env_variable: AUTO_UPDATE
-  default_value: '1'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - boolean
-  sort: 7
-- name: '[SERVER] Server Message'
-  description: 'Welcome message shown to players upon joining.'
-  env_variable: SRV_MESSAGE
-  default_value: 'Welcome!\nHave fun!'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - nullable
-  - string
-  sort: 12
-- name: '[SERVER] Max Join Queue Players'
-  description: 'Maximum number of players allowed in the join queue.'
-  env_variable: MAX_JOIN_QUEUE
-  default_value: '10'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 13
-- name: '[SERVER] Pause Simulation While No Players'
-  description: 'Pause the world simulation when no players are connected (true or false).'
-  env_variable: PAUSE_WHEN_EMPTY
-  default_value: 'false'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 14
-- name: '[SERVER] Allow Admin Join When Full'
-  description: 'Allow admins to join even when the server is full (true or false).'
-  env_variable: ALLOW_ADMIN_JOIN_FULL
-  default_value: 'false'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 15
-- name: '[SERVER] Allow Admin To Remove Admin'
-  description: 'Allow admins to remove other admins (true or false).'
-  env_variable: ALLOW_ADMIN_REMOVE_ADMIN
-  default_value: 'false'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 16
-- name: '[SERVER] Allow Police Vehicle By Player Role'
-  description: 'Restrict police vehicles to players with the police role (true or false).'
-  env_variable: ALLOW_POLICE_BY_ROLE
-  default_value: 'false'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 17
-- name: '[VEHICLES] Max Vehicles Per Player'
-  description: 'Maximum number of vehicles per player.'
-  env_variable: MAX_VEHICLE_PER_PLAYER
-  default_value: '10'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:1'
-  sort: 18
-- name: '[VEHICLES] Vehicle Spawn Limit Mode'
-  description: 'Vehicle spawn limit mode (e.g. SplitFixed).'
-  env_variable: VEHICLE_SPAWN_LIMIT_MODE
-  default_value: SplitFixed
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  sort: 19
-- name: '[VEHICLES] Max Spawned Personal Vehicles Per Player'
-  description: 'Maximum spawned personal vehicles per player.'
-  env_variable: MAX_PERSONAL_VEHICLES
-  default_value: '10'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 20
-- name: '[VEHICLES] Max Spawned Company Vehicles Per Company'
-  description: 'Maximum spawned company vehicles per company.'
-  env_variable: MAX_COMPANY_VEHICLES
-  default_value: '10'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 21
-- name: '[VEHICLES] Max Spawned Corporation Vehicles Per Corporation'
-  description: 'Maximum spawned corporation vehicles per corporation.'
-  env_variable: MAX_CORP_VEHICLES
-  default_value: '20'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 22
-- name: '[VEHICLES] Max Spawned Managed Fleet Vehicles Total'
-  description: 'Maximum total spawned managed fleet vehicles across the server.'
-  env_variable: MAX_FLEET_VEHICLES_TOTAL
-  default_value: '100'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 23
-- name: '[VEHICLES] Allow Join With Company Vehicles'
-  description: 'Allow players to join with their company vehicles (true or false).'
-  env_variable: ALLOW_JOIN_COMPANY_VEHICLES
-  default_value: 'false'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 24
-- name: '[VEHICLES] Allow Modded Vehicles'
-  description: 'Allow modded vehicles on the server (true or false).'
-  env_variable: ALLOW_MODDED_VEHICLE
-  default_value: 'false'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 25
-- name: '[GAMEPLAY] Allow Company AI Driver'
-  description: 'Allow company AI drivers (true or false).'
-  env_variable: ALLOW_COMPANY_AI
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 26
-- name: '[GAMEPLAY] Allow Corporation'
-  description: 'Allow corporations on the server (true or false).'
-  env_variable: ALLOW_CORPORATION
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 27
-- name: '[GAMEPLAY] Allow Corporation AI Driver'
-  description: 'Allow corporation AI drivers (true or false).'
-  env_variable: ALLOW_CORP_AI
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 28
-- name: '[GAMEPLAY] Allow Autopilot'
-  description: 'Allow autopilot feature (true or false).'
-  env_variable: ALLOW_AUTOPILOT
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 29
-- name: '[GAMEPLAY] Allow Roadside Tow'
-  description: 'Allow roadside towing (true or false).'
-  env_variable: ALLOW_ROADSIDE_TOW
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 30
-- name: '[GAMEPLAY] Allow Mobile Refuel'
-  description: 'Allow mobile refueling (true or false).'
-  env_variable: ALLOW_MOBILE_REFUEL
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 31
-- name: '[GAMEPLAY] Allow Voice Chat'
-  description: 'Enable in-game voice chat (true or false).'
-  env_variable: ALLOW_VOICE_CHAT
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 32
-- name: '[HOUSING] Max Housing Plot Rental Per Player'
-  description: 'Maximum housing plots a player can rent.'
-  env_variable: MAX_HOUSING_PER_PLAYER
-  default_value: '1'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 33
-- name: '[HOUSING] Max Housing Plot Rental Days'
-  description: 'Maximum rental duration in days for housing plots.'
-  env_variable: MAX_HOUSING_DAYS
-  default_value: '7'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:1'
-  sort: 34
-- name: '[HOUSING] Housing Plot Rental Price Ratio'
-  description: 'Multiplier for housing plot rental prices (e.g. 0.1).'
-  env_variable: HOUSING_PRICE_RATIO
-  default_value: '0.1'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - numeric
-  - 'min:0'
-  sort: 35
-- name: '[WORLD] Rain'
-  description: 'Rain frequency/level.'
-  env_variable: WEATHER_RAIN
-  default_value: '2'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 36
-- name: '[WORLD] Fog'
-  description: 'Fog frequency/level.'
-  env_variable: WEATHER_FOG
-  default_value: '2'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 37
-- name: '[WORLD] Fire'
-  description: 'Fire event frequency/level.'
-  env_variable: WEATHER_FIRE
-  default_value: '2'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 38
-- name: '[WORLD] Road Event'
-  description: 'Road event frequency/level.'
-  env_variable: ROAD_EVENT
-  default_value: '1'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:0'
-  sort: 39
-- name: '[WORLD] NPC Vehicle Density'
-  description: 'Density multiplier for NPC traffic (e.g. 1.0).'
-  env_variable: NPC_VEHICLE_DENSITY
-  default_value: '1.0'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - numeric
-  - 'min:0'
-  sort: 40
-- name: '[WORLD] NPC Police Density'
-  description: 'Density multiplier for NPC police (e.g. 1.0).'
-  env_variable: NPC_POLICE_DENSITY
-  default_value: '1.0'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - numeric
-  - 'min:0'
-  sort: 41
-- name: '[WORLD] AI Speeder Density'
-  description: 'Density multiplier for AI speeders (e.g. 1.0).'
-  env_variable: AI_SPEEDER_DENSITY
-  default_value: '1.0'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - numeric
-  - 'min:0'
-  sort: 42
-- name: '[WORLD] Time Of Day Minutes'
-  description: 'Duration of a full in-game day in real minutes.'
-  env_variable: TIME_OF_DAY_MINUTES
-  default_value: '30'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:1'
-  sort: 43
-- name: '[WORLD] Dropped Item Despawn Minutes'
-  description: 'Minutes before dropped items despawn.'
-  env_variable: DROPPED_ITEM_DESPAWN_MIN
-  default_value: '30'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'min:1'
-  sort: 44
-- name: '[WEBAPI] Enable Host Web API Server'
-  description: 'Enable the built-in Host Web API server (true or false).'
-  env_variable: WEBAPI_ENABLED
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 45
-- name: '[WEBAPI] Host Web API Server Password'
-  description: 'Password for the Host Web API server.'
-  env_variable: WEBAPI_PASSWORD
-  default_value: 'ENTER PASSWORD HERE'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - nullable
-  - string
-  sort: 46
-- name: '[WEBAPI] Host Web API Server Port'
-  description: 'Port for the Host Web API server (must be allocated if exposed).'
-  env_variable: WEBAPI_PORT
-  default_value: '8080'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - integer
-  - 'between:1024,65535'
-  sort: 47
-- name: '[DIAGNOSTICS] Send Server Diagnostics'
-  description: 'Send anonymous server diagnostics to developer (true or false).'
-  env_variable: SEND_DIAGNOSTICS
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 48
-- name: '[DIAGNOSTICS] Send Crash Reports'
-  description: 'Send crash reports to developer (true or false).'
-  env_variable: SEND_CRASH_REPORTS
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 49
-- name: '[VALIDATION] Allow Vehicle And Parts Mismatch'
-  description: 'Allow vehicle and parts data mismatch (true or false).'
-  env_variable: ALLOW_VEHICLE_PARTS_MISMATCH
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 50
-- name: '[VALIDATION] Allow Cargo Mismatch'
-  description: 'Allow cargo data mismatch (true or false).'
-  env_variable: ALLOW_CARGO_MISMATCH
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 51
-- name: '[VALIDATION] Allow Item Mismatch'
-  description: 'Allow item data mismatch (true or false).'
-  env_variable: ALLOW_ITEM_MISMATCH
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 52
-- name: '[VALIDATION] Allow Console Variable Mismatch'
-  description: 'Allow console variable mismatch (true or false).'
-  env_variable: ALLOW_CVAR_MISMATCH
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 53
-- name: '[VALIDATION] Allow Balance Table Mismatch'
-  description: 'Allow balance table mismatch (true or false).'
-  env_variable: ALLOW_BALANCE_MISMATCH
-  default_value: 'true'
-  user_viewable: true
-  user_editable: true
-  rules:
-  - required
-  - string
-  - 'in:true,false'
-  sort: 54
+  - name: '[SERVER] SteamAPPID'
+    description: Do not edit!
+    env_variable: STEAM_APPID
+    default_value: '2223650'
+    user_viewable: false
+    user_editable: false
+    rules:
+      - required
+      - string
+    sort: 11
+  - name: '[SERVER] Max Players'
+    description: ''
+    env_variable: MAX_PLAYERS
+    default_value: '10'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - numeric
+    sort: 4
+  - name: '[SERVER] Server Name'
+    description: ''
+    env_variable: SRV_NAME
+    default_value: egg by discord.goover.dev
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - max:128
+    sort: 3
+  - name: '[SERVER] Server Password'
+    description: If specified, players must provide this password to join the server.
+    env_variable: SRV_PW
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - alpha_dash
+      - between:1,30
+    sort: 5
+  - name: '[STEAM] Steam Username'
+    description: Steam account username to download the dedicated server.
+    env_variable: STEAM_USER
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+    sort: 1
+  - name: '[STEAM] Steam Password'
+    description: Steam account password.
+    env_variable: STEAM_PASS
+    default_value: ''
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+    sort: 2
+  - name: '[STEAM] WINDOWS_INSTALL'
+    description: ''
+    env_variable: WINDOWS_INSTALL
+    default_value: '1'
+    user_viewable: false
+    user_editable: false
+    rules:
+      - required
+      - in:1
+    sort: 10
+  - name: '[STEAM] Steamworks SDK'
+    description: Download Steamworks SDK Redistributable (app 1007) for SteamSockets support.
+    env_variable: STEAM_SDK
+    default_value: '1'
+    user_viewable: false
+    user_editable: false
+    rules:
+      - required
+      - in:1
+    sort: 55
+  - name: '[SERVER] Query Port'
+    description: ''
+    env_variable: QUERY_PORT
+    default_value: ''
+    user_viewable: true
+    user_editable: false
+    rules:
+      - required
+      - integer
+      - between:1024,65535
+    sort: 6
+  - name: '[STEAM] Steam Branch'
+    description: ''
+    env_variable: STEAM_BETAID
+    default_value: test
+    user_viewable: false
+    user_editable: false
+    rules:
+      - required
+      - string
+      - max:20
+    sort: 8
+  - name: '[STEAM] Steam Beta Password'
+    description: ''
+    env_variable: STEAM_BETAPASS
+    default_value: motortowndedi
+    user_viewable: false
+    user_editable: false
+    rules:
+      - required
+      - string
+    sort: 9
+  - name: '[SERVER] Auto update the server'
+    description: ''
+    env_variable: AUTO_UPDATE
+    default_value: '1'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - boolean
+    sort: 7
+  - name: '[SERVER] Server Message'
+    description: Welcome message shown to players upon joining.
+    env_variable: SRV_MESSAGE
+    default_value: Welcome!\nHave fun!
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+    sort: 12
+  - name: '[SERVER] Max Join Queue Players'
+    description: Maximum number of players allowed in the join queue.
+    env_variable: MAX_JOIN_QUEUE
+    default_value: '10'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 13
+  - name: '[SERVER] Pause Simulation While No Players'
+    description: Pause the world simulation when no players are connected (true or false).
+    env_variable: PAUSE_WHEN_EMPTY
+    default_value: 'false'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 14
+  - name: '[SERVER] Allow Admin Join When Full'
+    description: Allow admins to join even when the server is full (true or false).
+    env_variable: ALLOW_ADMIN_JOIN_FULL
+    default_value: 'false'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 15
+  - name: '[SERVER] Allow Admin To Remove Admin'
+    description: Allow admins to remove other admins (true or false).
+    env_variable: ALLOW_ADMIN_REMOVE_ADMIN
+    default_value: 'false'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 16
+  - name: '[SERVER] Allow Police Vehicle By Player Role'
+    description: Restrict police vehicles to players with the police role (true or false).
+    env_variable: ALLOW_POLICE_BY_ROLE
+    default_value: 'false'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 17
+  - name: '[VEHICLES] Max Vehicles Per Player'
+    description: Maximum number of vehicles per player.
+    env_variable: MAX_VEHICLE_PER_PLAYER
+    default_value: '10'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:1
+    sort: 18
+  - name: '[VEHICLES] Vehicle Spawn Limit Mode'
+    description: Vehicle spawn limit mode (e.g. SplitFixed).
+    env_variable: VEHICLE_SPAWN_LIMIT_MODE
+    default_value: SplitFixed
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+    sort: 19
+  - name: '[VEHICLES] Max Spawned Personal Vehicles Per Player'
+    description: Maximum spawned personal vehicles per player.
+    env_variable: MAX_PERSONAL_VEHICLES
+    default_value: '10'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 20
+  - name: '[VEHICLES] Max Spawned Company Vehicles Per Company'
+    description: Maximum spawned company vehicles per company.
+    env_variable: MAX_COMPANY_VEHICLES
+    default_value: '10'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 21
+  - name: '[VEHICLES] Max Spawned Corporation Vehicles Per Corporation'
+    description: Maximum spawned corporation vehicles per corporation.
+    env_variable: MAX_CORP_VEHICLES
+    default_value: '20'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 22
+  - name: '[VEHICLES] Max Spawned Managed Fleet Vehicles Total'
+    description: Maximum total spawned managed fleet vehicles across the server.
+    env_variable: MAX_FLEET_VEHICLES_TOTAL
+    default_value: '100'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 23
+  - name: '[VEHICLES] Allow Join With Company Vehicles'
+    description: Allow players to join with their company vehicles (true or false).
+    env_variable: ALLOW_JOIN_COMPANY_VEHICLES
+    default_value: 'false'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 24
+  - name: '[VEHICLES] Allow Modded Vehicles'
+    description: Allow modded vehicles on the server (true or false).
+    env_variable: ALLOW_MODDED_VEHICLE
+    default_value: 'false'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 25
+  - name: '[GAMEPLAY] Allow Company AI Driver'
+    description: Allow company AI drivers (true or false).
+    env_variable: ALLOW_COMPANY_AI
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 26
+  - name: '[GAMEPLAY] Allow Corporation'
+    description: Allow corporations on the server (true or false).
+    env_variable: ALLOW_CORPORATION
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 27
+  - name: '[GAMEPLAY] Allow Corporation AI Driver'
+    description: Allow corporation AI drivers (true or false).
+    env_variable: ALLOW_CORP_AI
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 28
+  - name: '[GAMEPLAY] Allow Autopilot'
+    description: Allow autopilot feature (true or false).
+    env_variable: ALLOW_AUTOPILOT
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 29
+  - name: '[GAMEPLAY] Allow Roadside Tow'
+    description: Allow roadside towing (true or false).
+    env_variable: ALLOW_ROADSIDE_TOW
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 30
+  - name: '[GAMEPLAY] Allow Mobile Refuel'
+    description: Allow mobile refueling (true or false).
+    env_variable: ALLOW_MOBILE_REFUEL
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 31
+  - name: '[GAMEPLAY] Allow Voice Chat'
+    description: Enable in-game voice chat (true or false).
+    env_variable: ALLOW_VOICE_CHAT
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 32
+  - name: '[HOUSING] Max Housing Plot Rental Per Player'
+    description: Maximum housing plots a player can rent.
+    env_variable: MAX_HOUSING_PER_PLAYER
+    default_value: '1'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 33
+  - name: '[HOUSING] Max Housing Plot Rental Days'
+    description: Maximum rental duration in days for housing plots.
+    env_variable: MAX_HOUSING_DAYS
+    default_value: '7'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:1
+    sort: 34
+  - name: '[HOUSING] Housing Plot Rental Price Ratio'
+    description: Multiplier for housing plot rental prices (e.g. 0.1).
+    env_variable: HOUSING_PRICE_RATIO
+    default_value: '0.1'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - numeric
+      - min:0
+    sort: 35
+  - name: '[WORLD] Rain'
+    description: Rain frequency/level.
+    env_variable: WEATHER_RAIN
+    default_value: '2'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 36
+  - name: '[WORLD] Fog'
+    description: Fog frequency/level.
+    env_variable: WEATHER_FOG
+    default_value: '2'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 37
+  - name: '[WORLD] Fire'
+    description: Fire event frequency/level.
+    env_variable: WEATHER_FIRE
+    default_value: '2'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 38
+  - name: '[WORLD] Road Event'
+    description: Road event frequency/level.
+    env_variable: ROAD_EVENT
+    default_value: '1'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:0
+    sort: 39
+  - name: '[WORLD] NPC Vehicle Density'
+    description: Density multiplier for NPC traffic (e.g. 1.0).
+    env_variable: NPC_VEHICLE_DENSITY
+    default_value: '1.0'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - numeric
+      - min:0
+    sort: 40
+  - name: '[WORLD] NPC Police Density'
+    description: Density multiplier for NPC police (e.g. 1.0).
+    env_variable: NPC_POLICE_DENSITY
+    default_value: '1.0'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - numeric
+      - min:0
+    sort: 41
+  - name: '[WORLD] AI Speeder Density'
+    description: Density multiplier for AI speeders (e.g. 1.0).
+    env_variable: AI_SPEEDER_DENSITY
+    default_value: '1.0'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - numeric
+      - min:0
+    sort: 42
+  - name: '[WORLD] Time Of Day Minutes'
+    description: Duration of a full in-game day in real minutes.
+    env_variable: TIME_OF_DAY_MINUTES
+    default_value: '30'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:1
+    sort: 43
+  - name: '[WORLD] Dropped Item Despawn Minutes'
+    description: Minutes before dropped items despawn.
+    env_variable: DROPPED_ITEM_DESPAWN_MIN
+    default_value: '30'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - min:1
+    sort: 44
+  - name: '[WEBAPI] Enable Host Web API Server'
+    description: Enable the built-in Host Web API server (true or false).
+    env_variable: WEBAPI_ENABLED
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 45
+  - name: '[WEBAPI] Host Web API Server Password'
+    description: Password for the Host Web API server.
+    env_variable: WEBAPI_PASSWORD
+    default_value: ENTER PASSWORD HERE
+    user_viewable: true
+    user_editable: true
+    rules:
+      - nullable
+      - string
+    sort: 46
+  - name: '[WEBAPI] Host Web API Server Port'
+    description: Port for the Host Web API server (must be allocated if exposed).
+    env_variable: WEBAPI_PORT
+    default_value: '8080'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - integer
+      - between:1024,65535
+    sort: 47
+  - name: '[DIAGNOSTICS] Send Server Diagnostics'
+    description: Send anonymous server diagnostics to developer (true or false).
+    env_variable: SEND_DIAGNOSTICS
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 48
+  - name: '[DIAGNOSTICS] Send Crash Reports'
+    description: Send crash reports to developer (true or false).
+    env_variable: SEND_CRASH_REPORTS
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 49
+  - name: '[VALIDATION] Allow Vehicle And Parts Mismatch'
+    description: Allow vehicle and parts data mismatch (true or false).
+    env_variable: ALLOW_VEHICLE_PARTS_MISMATCH
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 50
+  - name: '[VALIDATION] Allow Cargo Mismatch'
+    description: Allow cargo data mismatch (true or false).
+    env_variable: ALLOW_CARGO_MISMATCH
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 51
+  - name: '[VALIDATION] Allow Item Mismatch'
+    description: Allow item data mismatch (true or false).
+    env_variable: ALLOW_ITEM_MISMATCH
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 52
+  - name: '[VALIDATION] Allow Console Variable Mismatch'
+    description: Allow console variable mismatch (true or false).
+    env_variable: ALLOW_CVAR_MISMATCH
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 53
+  - name: '[VALIDATION] Allow Balance Table Mismatch'
+    description: Allow balance table mismatch (true or false).
+    env_variable: ALLOW_BALANCE_MISMATCH
+    default_value: 'true'
+    user_viewable: true
+    user_editable: true
+    rules:
+      - required
+      - string
+      - in:true,false
+    sort: 54

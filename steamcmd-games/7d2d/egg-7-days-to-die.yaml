@@ -1,28 +1,28 @@
 _comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
 meta:
   version: PLCN_v3
-  update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/7d2d/egg-7-days-to-die.yaml'
+  update_url: https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/7d2d/egg-7-days-to-die.yaml
 exported_at: '2026-05-18T13:20:06+00:00'
-name: '7 Days To Die'
+name: 7 Days To Die
 author: eggs@goover.dev
 uuid: a13e75c9-e5be-45a1-b11a-7de9dcb1a323
 description: |-
   7 Days to Die is an open-world game that is a unique combination of first-person shooter, survival
   horror, tower defense, and role-playing games.
 icon: null
-tags: {  }
+tags: {}
 features:
   - steam_disk_space
 docker_images:
-  'ghcr.io/goover/steamcmd:debian': 'ghcr.io/goover/steamcmd:debian'
-file_denylist: {  }
+  ghcr.io/goover/steamcmd:debian: ghcr.io/goover/steamcmd:debian
+file_denylist: {}
 startup_commands:
-  Default: './7DaysToDieServer.x86_64 -configfile=serverconfig.xml -quit -batchmode -nographics -dedicated -ServerPort={{SERVER_PORT}} -ServerDisabledNetworkProtocols={{SERVER_DISABLED_NETWORK_PROTOCOLS}} -ServerName="{{SRV_NAME}}" -ServerDescription="{{SRV_DESCRIPTION}}" -ServerPassword="{{SRV_PW}}" -Region={{REGION}} -Language={{LANGUAGE}} -ServerMaxPlayerCount={{MAX_PLAYERS}} -UserDataFolder="/home/container/UserDataFolder" -GameDifficulty={{GAME_DIFFICULTY}} -GameWorld={{GAME_WORLD}} -GameName={{GAME_NAME}} -WorldGenSeed={{WORLD_SEED}} -WorldGenSize={{WORLD_SIZE}} -GameMode={{GAME_MODE}} -ServerWebsiteURL={{WEB_URL}} -WebDashboardEnabled={{WEBDASHBOARD}} -WebDashboardPort={{DASHBOARD_PORT}} -TelnetEnabled=true -TelnetPort={{TELNET_PORT}} -TelnetPassword={{TELNET_PW}} -logfile logs/latest.log & echo -e "Checking on telnet connection" && until nc -z -v -w5 127.0.0.1 {{TELNET_PORT}}; do echo "Waiting for telnet connection..."; sleep 5; done && $( [[ -z {{TELNET_PW}} ]] && printf %s "telnet -E 127.0.0.1 {{TELNET_PORT}}" || printf %s "rcon -t telnet -a 127.0.0.1:{{TELNET_PORT}} -p {{TELNET_PW}}" )'
+  Default: ./7DaysToDieServer.x86_64 -configfile=serverconfig.xml -quit -batchmode -nographics -dedicated -ServerPort={{SERVER_PORT}} -ServerDisabledNetworkProtocols={{SERVER_DISABLED_NETWORK_PROTOCOLS}} -ServerName="{{SRV_NAME}}" -ServerDescription="{{SRV_DESCRIPTION}}" -ServerPassword="{{SRV_PW}}" -Region={{REGION}} -Language={{LANGUAGE}} -ServerMaxPlayerCount={{MAX_PLAYERS}} -UserDataFolder="/home/container/UserDataFolder" -GameDifficulty={{GAME_DIFFICULTY}} -GameWorld={{GAME_WORLD}} -GameName={{GAME_NAME}} -WorldGenSeed={{WORLD_SEED}} -WorldGenSize={{WORLD_SIZE}} -GameMode={{GAME_MODE}} -ServerWebsiteURL={{WEB_URL}} -WebDashboardEnabled={{WEBDASHBOARD}} -WebDashboardPort={{DASHBOARD_PORT}} -TelnetEnabled=true -TelnetPort={{TELNET_PORT}} -TelnetPassword={{TELNET_PW}} -logfile logs/latest.log & echo -e "Checking on telnet connection" && until nc -z -v -w5 127.0.0.1 {{TELNET_PORT}}; do echo "Waiting for telnet connection..."; sleep 5; done && $( [[ -z {{TELNET_PW}} ]] && printf %s "telnet -E 127.0.0.1 {{TELNET_PORT}}" || printf %s "rcon -t telnet -a 127.0.0.1:{{TELNET_PORT}} -p {{TELNET_PW}}" )
 config:
-  files: {  }
+  files: {}
   startup:
-    done: 'GameServer.LogOn successful'
-  logs: {  }
+    done: GameServer.LogOn successful
+  logs: {}
   stop: shutdown
 scripts:
   installation:
@@ -43,7 +43,7 @@ scripts:
       HOME=/mnt/server
       export HOME
 
-      # Ensure /mnt/server exists (never touch read-only /mnt/install)
+      # Ensure /mnt/server exists (never touch /mnt/install which is mounted read-only)
       mkdir -p "$HOME"
       chown -R root:root "$HOME" 2>/dev/null || true
 
@@ -472,21 +472,20 @@ scripts:
 
       # New function for additional security checks
       validate_steam_credentials() {
-          # Check for suspicious characters in Steam credentials
-          local suspicious_chars='[;&|`$()]'
-          
-          if [[ "$STEAM_USER" =~ $suspicious_chars ]]; then
-              log_error "STEAM_USER contains suspicious characters"
+          # Credentials are passed via quoted array elements, so shell metacharacters
+          # in passwords (like $, &, (, )) are safe; only reject newlines/control chars.
+          if [[ "$STEAM_USER" == *$'\n'* ]] || [[ "$STEAM_USER" == *$'\r'* ]]; then
+              log_error "STEAM_USER contains invalid control characters"
               exit 1
           fi
           
-          if [[ -n "$STEAM_PASS" ]] && [[ "$STEAM_PASS" =~ $suspicious_chars ]]; then
-              log_error "STEAM_PASS contains suspicious characters"
+          if [[ -n "$STEAM_PASS" ]] && { [[ "$STEAM_PASS" == *$'\n'* ]] || [[ "$STEAM_PASS" == *$'\r'* ]]; }; then
+              log_error "STEAM_PASS contains invalid control characters"
               exit 1
           fi
           
-          if [[ -n "$STEAM_AUTH" ]] && [[ "$STEAM_AUTH" =~ $suspicious_chars ]]; then
-              log_error "STEAM_AUTH contains suspicious characters"
+          if [[ -n "$STEAM_AUTH" ]] && { [[ "$STEAM_AUTH" == *$'\n'* ]] || [[ "$STEAM_AUTH" == *$'\r'* ]]; }; then
+              log_error "STEAM_AUTH contains invalid control characters"
               exit 1
           fi
       }
@@ -770,7 +769,7 @@ scripts:
           local has_work=false
 
           # Check if there is anything to do at all
-          if [[ -n "${STEAM_LIBS_DEST:-}" ]] || [[ "${#LIB_COPY_ITEMS[@]}" -gt 0 ]] || [[ "$#" -gt 0 ]]; then
+          if [[ -n "${STEAM_LIBS_DEST:-}" ]] || [[ "${#LIB_COPY_ITEMS[@]}" -gt 0 ]]; then
               has_work=true
           fi
 
@@ -793,13 +792,8 @@ scripts:
               done
           fi
 
-          # --- Custom LIB_COPY_ITEMS or caller-supplied items ---
-          local items=()
-          if [[ "$#" -gt 0 ]]; then
-              items=("$@")
-          else
-              items=("${LIB_COPY_ITEMS[@]}")
-          fi
+          # --- Custom LIB_COPY_ITEMS ---
+          local items=("${LIB_COPY_ITEMS[@]}")
 
           local item src dest
           for item in "${items[@]}"; do
@@ -817,13 +811,12 @@ scripts:
       # ----------------------------
       # Cleanup Function
       # ----------------------------
+      # shellcheck disable=SC2329  # Invoked indirectly via: trap cleanup EXIT
       cleanup() {
           local exit_code=$?
           
           # Remove temporary files silently
           rm -f /tmp/steamcmd.tar.gz /tmp/depotdownloader.zip /tmp/steam_output.log 2>/dev/null || true
-          
-          # Clean up any leftover processes
           
           # Clear sensitive variables
           unset STEAM_PASS STEAM_AUTH
@@ -853,59 +846,39 @@ scripts:
           # Create a temporary file to capture the exit code
           local exit_code_file="/tmp/steam_exit_$$.code"
           
-          # Execute command with proper exit code handling
-          {
-              "${cmd_array[@]}" 2>&1
-              echo $? > "$exit_code_file"
-          } | while IFS= read -r line; do
+          # Execute command with proper exit code handling under set -euo pipefail
+          set +e
+          "${cmd_array[@]}" 2>&1 | while IFS= read -r line; do
               # Save raw line to temp file
               echo "$line" >> "$temp_output"
               
               # Remove ANSI escape codes for cleaner logging
               local clean_line
-              clean_line=$(echo "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g' | sed 's/(B\[m//g')
+              clean_line=$(printf '%s\n' "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g; s/\(B\[m//g')
               
               # Skip banner messages, license info, and other non-error messages
-              if [[ "$clean_line" =~ (Image by gOOvER|dsc.gg/goover|LICENSED UNDER|Redirecting stderr) ]] || \
+              if [[ "$clean_line" =~ (Image by gOOvER|discord\.goover\.dev|dsc\.gg/goover|LICENSED UNDER|Redirecting stderr) ]] || \
                  [[ "$clean_line" =~ ^[[:space:]]*$ ]]; then
                   continue
               fi
               
-              # Log relevant lines (filtered) to file
-              if ! echo "$clean_line" | grep -qiE "password|auth|token|secret"; then
-                  # Only log errors, warnings, progress, and important messages
-                  if [[ "$clean_line" =~ (ERROR|Failed|Warning|Success|Update|Downloading|Validating|progress|Installing|Loading) ]] || \
-                     [[ "$clean_line" =~ ^\ *\[.*\] ]] || \
-                     [[ "$clean_line" =~ "Depot download" ]] || \
-                     [[ "$clean_line" =~ "Connecting" ]] || \
-                     [[ "$clean_line" =~ "Waiting" ]] || \
-                     [[ "$clean_line" =~ "App" ]] || \
-                     [[ "$clean_line" =~ "state" ]]; then
-                      echo "$clean_line" >> "$INSTALL_LOG" 2>/dev/null || true
-                  fi
+              if printf '%s\n' "$clean_line" | grep -qiE "password|auth|token|secret"; then
+                  continue
               fi
               
-              # Show progress lines on screen (update%, downloading, validating, installing)
-              if [[ "$clean_line" =~ (Update|Downloading|Validating|Installing|Loading|progress|state|[0-9]+%) ]] || \
-                 [[ "$clean_line" =~ ^\ *\[.*\] ]] || \
-                 [[ "$clean_line" =~ "Success" ]] || \
-                 [[ "$clean_line" =~ "Depot download" ]] || \
-                 [[ "$clean_line" =~ "App.*[0-9]+" ]]; then
-                  # Filter out sensitive information before display
-                  if ! echo "$clean_line" | grep -qiE "password|auth|token|secret|login"; then
+              echo "$clean_line" >> "$INSTALL_LOG" 2>/dev/null || true
+              
+              # Show progress & error lines on screen (never swallow errors)
+              if printf '%s\n' "$clean_line" | grep -qiE "update|downloading|validating|installing|loading|progress|state|success|depot download|error|fail|warn|unable|cannot|denied|invalid|missing|no data|no space|timeout|app.*[0-9]+|[0-9]+%" || \
+                 [[ "$clean_line" =~ ^\ *\[.*\] ]]; then
+                  if ! printf '%s\n' "$clean_line" | grep -qiE "login"; then
                       printf "${BLUE}│${NC}  ${WHITE}%s${NC}\n" "$clean_line"
                   fi
               fi
           done
-          
-          # Read the exit code from the file
-          if [[ -f "$exit_code_file" ]]; then
-              exit_code=$(cat "$exit_code_file")
-              rm -f "$exit_code_file"
-          else
-              # If file doesn't exist, assume failure
-              exit_code=1
-          fi
+          exit_code="${PIPESTATUS[0]}"
+          set -e
+          rm -f "$exit_code_file"
           
           # Clean up temporary file
           rm -f "$temp_output"
@@ -1119,11 +1092,15 @@ scripts:
               exit 1
           fi
 
-          print_step "Installing $GAME_NAME..."
+          print_step "Bootstrapping SteamCMD self-update..."
           cd "$STEAMCMD_DIR"
+          # First run self-updates steamcmd.sh in-place; on bind/overlay mounts bash may exit 2
+          # ("error reading input file: No data available") after overwriting the script.
+          ./steamcmd.sh +quit >> "$INSTALL_LOG" 2>&1 || true
+          print_ok "SteamCMD ready"
 
-          # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
-          ./steamcmd.sh +quit >/dev/null 2>&1 || true
+          print_step "Installing $GAME_NAME..."
+
           # Build SteamCMD command array
           declare -a steam_cmd=(
               "./steamcmd.sh"
@@ -1212,7 +1189,6 @@ scripts:
       print_step "Executing custom commands..."
       # <--- add game-specific commands here
       copy_game_libs
-      mkdir -p $HOME/UserDataFolder
 
       # Create steam_appid.txt if SteamAppId is set
       if [[ -n "${SteamAppId:-}" ]]; then
@@ -1385,11 +1361,10 @@ scripts:
       echo ""
 
       exit 0
-    container: 'ghcr.io/goover/installers:debian'
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
-  -
-    sort: 9
+  - sort: 9
     name: '[SERVER] Auto Update'
     description: "This is to auto update the server on start.\r\n\r\nOptions are 0 or 1\r\nDefault is 1"
     env_variable: AUTO_UPDATE
@@ -1398,8 +1373,7 @@ variables:
     user_editable: true
     rules:
       - boolean
-  -
-    sort: 18
+  - sort: 18
     name: '[WEB] Dashboard Port'
     description: ''
     env_variable: DASHBOARD_PORT
@@ -1409,11 +1383,10 @@ variables:
     rules:
       - required
       - integer
-      - 'between:1024,65535'
-  -
-    sort: 7
+      - between:1024,65535
+  - sort: 7
     name: '[SERVER] Game Difficulty'
-    description: '0 - 5, 0=easiest, 5=hardest'
+    description: 0 - 5, 0=easiest, 5=hardest
     env_variable: GAME_DIFFICULTY
     default_value: 2
     user_viewable: true
@@ -1421,9 +1394,8 @@ variables:
     rules:
       - required
       - integer
-      - 'between:0,5'
-  -
-    sort: 14
+      - between:0,5
+  - sort: 14
     name: '[GAMEWORLD] GameMode'
     description: GameModeSurvival
     env_variable: GAME_MODE
@@ -1433,22 +1405,20 @@ variables:
     rules:
       - required
       - string
-  -
-    sort: 11
+  - sort: 11
     name: '[GAMEWORLD] GameName'
     description: |-
       Whatever you want the game name to be. This affects the save game name as well as the seed used when
       placing decoration (trees etc) in the world. It does not control the generic layout of the world if
       creating an RWG world
     env_variable: GAME_NAME
-    default_value: 'My Game'
+    default_value: My Game
     user_viewable: true
     user_editable: true
     rules:
       - required
       - string
-  -
-    sort: 10
+  - sort: 10
     name: '[GAMEWORLD] GameWorld'
     description: |-
       "RWG" (see WorldGenSeed and WorldGenSize options below) or any already existing world name in the
@@ -1460,8 +1430,7 @@ variables:
     rules:
       - required
       - string
-  -
-    sort: 5
+  - sort: 5
     name: '[SERVER] Language'
     description: |-
       rimary language for players on this server. Values: Use any language name that you would users
@@ -1473,22 +1442,20 @@ variables:
     rules:
       - required
       - string
-  -
-    sort: 21
+  - sort: 21
     name: '[SYSTEM] LD_LIBRARY_PATH'
-    description: 'This is really annoying that more games are doing this.'
+    description: This is really annoying that more games are doing this.
     env_variable: LD_LIBRARY_PATH
-    default_value: .
+    default_value: '.'
     user_viewable: false
     user_editable: false
     rules:
       - required
       - string
-      - 'max:20'
-  -
-    sort: 6
+      - max:20
+  - sort: 6
     name: '[SERVER] Max Players'
-    description: 'Maximum Concurrent Players'
+    description: Maximum Concurrent Players
     env_variable: MAX_PLAYERS
     default_value: 8
     user_viewable: true
@@ -1496,8 +1463,7 @@ variables:
     rules:
       - required
       - string
-  -
-    sort: 4
+  - sort: 4
     name: '[SERVER] Region'
     description: ''
     env_variable: REGION
@@ -1505,10 +1471,9 @@ variables:
     user_viewable: true
     user_editable: true
     rules:
-      - 'in:NorthAmericaEast,NorthAmericaWest,CentralAmerica,SouthAmerica,Europe,Russia,Asia,MiddleEast,Africa,Oceania'
+      - in:NorthAmericaEast,NorthAmericaWest,CentralAmerica,SouthAmerica,Europe,Russia,Asia,MiddleEast,Africa,Oceania
       - string
-  -
-    sort: 8
+  - sort: 8
     name: '[SERVER] Network Protocols'
     description: |-
       Networking protocols that should NOT be used. Separated by comma. Possible values: LiteNetLib,
@@ -1522,21 +1487,19 @@ variables:
     rules:
       - nullable
       - string
-      - 'max:20'
-  -
-    sort: 2
+      - max:20
+  - sort: 2
     name: '[SERVER] Serverdescription'
     description: ''
     env_variable: SRV_DESCRIPTION
-    default_value: 'Egg by gameserver.tech'
+    default_value: Egg by gameserver.tech
     user_viewable: true
     user_editable: true
     rules:
       - required
       - string
-      - 'max:50'
-  -
-    sort: 1
+      - max:50
+  - sort: 1
     name: '[SERVER] Servername'
     description: ''
     env_variable: SRV_NAME
@@ -1546,8 +1509,7 @@ variables:
     rules:
       - required
       - string
-  -
-    sort: 3
+  - sort: 3
     name: '[SERVER] Server Password'
     description: ''
     env_variable: SRV_PW
@@ -1557,10 +1519,9 @@ variables:
     rules:
       - nullable
       - string
-  -
-    sort: 22
+  - sort: 22
     name: '[STEAM] Steam AppID'
-    description: 'This is the app id for 7dtd please no step on snek.'
+    description: This is the app id for 7dtd please no step on snek.
     env_variable: STEAM_APPID
     default_value: 294420
     user_viewable: false
@@ -1568,9 +1529,8 @@ variables:
     rules:
       - required
       - string
-      - 'in:294420'
-  -
-    sort: 20
+      - in:294420
+  - sort: 20
     name: '[STEAM] Beta Branch'
     description: |-
       Installs beta branch if specified. For example, latest_experimental would install the latest
@@ -1582,9 +1542,8 @@ variables:
     rules:
       - nullable
       - string
-      - 'max:20'
-  -
-    sort: 16
+      - max:20
+  - sort: 16
     name: '[TELNET] Port'
     description: ''
     env_variable: TELNET_PORT
@@ -1594,9 +1553,8 @@ variables:
     rules:
       - required
       - integer
-      - 'between:1024,65535'
-  -
-    sort: 15
+      - between:1024,65535
+  - sort: 15
     name: '[TELNET] Password'
     description: |-
       Telnet listens on a local interface by default without a password. However, you can specify a
@@ -1608,11 +1566,10 @@ variables:
     rules:
       - nullable
       - string
-      - 'max:30'
-  -
-    sort: 19
+      - max:30
+  - sort: 19
     name: '[SERVER] ServerWebsiteURL'
-    description: 'Website URL for the server, will be shown in the serverbrowser as a clickable link'
+    description: Website URL for the server, will be shown in the serverbrowser as a clickable link
     env_variable: WEB_URL
     default_value: ''
     user_viewable: true
@@ -1620,10 +1577,9 @@ variables:
     rules:
       - nullable
       - string
-  -
-    sort: 17
+  - sort: 17
     name: '[WEB] Dashboard enabled?'
-    description: 'Enable/disable the web dashboard'
+    description: Enable/disable the web dashboard
     env_variable: WEBDASHBOARD
     default_value: 'false'
     user_viewable: true
@@ -1631,9 +1587,8 @@ variables:
     rules:
       - required
       - string
-      - 'in:true,false'
-  -
-    sort: 12
+      - in:true,false
+  - sort: 12
     name: '[GAMEWORLD] WorldGenSeed'
     description: |-
       If RWG this is the seed for the generation of the new world. If a world with the resulting name
@@ -1645,8 +1600,7 @@ variables:
     rules:
       - required
       - string
-  -
-    sort: 13
+  - sort: 13
     name: '[GAMEWORLD] WorldGenSize'
     description: |-
       If RWG this controls the width and height of the created world. It is also used in combination with
@@ -1660,4 +1614,4 @@ variables:
     rules:
       - required
       - integer
-      - 'between:2048,16384'
+      - between:2048,16384

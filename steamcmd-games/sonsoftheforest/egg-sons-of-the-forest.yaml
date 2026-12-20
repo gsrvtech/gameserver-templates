@@ -1,24 +1,24 @@
 _comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
 meta:
   version: PLCN_v3
-  update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/sonsoftheforest/egg-sons-of-the-forest.yaml'
+  update_url: https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/sonsoftheforest/egg-sons-of-the-forest.yaml
 exported_at: '2026-05-09T16:01:45+00:00'
-name: 'Sons Of The Forest'
+name: Sons Of The Forest
 author: eggs@goover.dev
 uuid: 7ee5f7cd-89f5-4115-8685-5029bd97801f
 description: |-
   Sons of the Forest is a horror survival game and sequel to The Forest by Endnight Games, Ltd.. Sent
   to find a missing billionaire on a remote island, you find yourself in a cannibal-infested
   hellscape. Craft, build, and struggle to survive, alone or with friends.
-icon: 'data:image/webp;base64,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'
-tags: {  }
+icon: data:image/webp;base64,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
+tags: {}
 features:
   - steam_disk_space
 docker_images:
-  'ghcr.io/goover/wine:staging': 'ghcr.io/goover/wine:staging'
-file_denylist: {  }
+  ghcr.io/goover/wine:staging: ghcr.io/goover/wine:staging
+file_denylist: {}
 startup_commands:
-  Default: 'wine ./SonsOfTheForestDS.exe -nographics -batchmode -userdatapath "/home/container/serverconfig" -dedicatedserver.IpAddress "0.0.0.0" -dedicatedserver.GamePort "{{SERVER_PORT}}" -dedicatedserver.QueryPort "{{QUERY_PORT}}" -dedicatedserver.BlobSyncPort "{{BLOBSYNC_PORT}}" -dedicatedserver.ServerName "{{SRV_NAME}}" -dedicatedserver.MaxPlayers "{{MAX_PLAYERS}}" -dedicatedserver.Password "{{SRV_PW}}" -dedicatedserver.GameMode "{{GAME_MODE}}" -dedicatedserver.SkipNetworkAccessibilityTest "{{SKIP_TESTS}}" -dedicatedserver.LogFilesEnabled "true" -dedicatedserver.TimestampLogFilenames "true"'
+  Default: wine ./SonsOfTheForestDS.exe -nographics -batchmode -userdatapath "/home/container/serverconfig" -dedicatedserver.IpAddress "0.0.0.0" -dedicatedserver.GamePort "{{SERVER_PORT}}" -dedicatedserver.QueryPort "{{QUERY_PORT}}" -dedicatedserver.BlobSyncPort "{{BLOBSYNC_PORT}}" -dedicatedserver.ServerName "{{SRV_NAME}}" -dedicatedserver.MaxPlayers "{{MAX_PLAYERS}}" -dedicatedserver.Password "{{SRV_PW}}" -dedicatedserver.GameMode "{{GAME_MODE}}" -dedicatedserver.SkipNetworkAccessibilityTest "{{SKIP_TESTS}}" -dedicatedserver.LogFilesEnabled "true" -dedicatedserver.TimestampLogFilenames "true"
 config:
   files:
     serverconfig/dedicatedserver.cfg:
@@ -29,7 +29,7 @@ config:
         Password: '{{server.environment.SRV_PW}}'
   startup:
     done: '#DSL Dedicated server loaded.'
-  logs: {  }
+  logs: {}
   stop: ^C
 scripts:
   installation:
@@ -50,7 +50,7 @@ scripts:
       HOME=/mnt/server
       export HOME
 
-      # Ensure /mnt/server exists (never touch read-only /mnt/install)
+      # Ensure /mnt/server exists (never touch /mnt/install which is mounted read-only)
       mkdir -p "$HOME"
       chown -R root:root "$HOME" 2>/dev/null || true
 
@@ -479,21 +479,20 @@ scripts:
 
       # New function for additional security checks
       validate_steam_credentials() {
-          # Check for suspicious characters in Steam credentials
-          local suspicious_chars='[;&|`$()]'
-          
-          if [[ "$STEAM_USER" =~ $suspicious_chars ]]; then
-              log_error "STEAM_USER contains suspicious characters"
+          # Credentials are passed via quoted array elements, so shell metacharacters
+          # in passwords (like $, &, (, )) are safe; only reject newlines/control chars.
+          if [[ "$STEAM_USER" == *$'\n'* ]] || [[ "$STEAM_USER" == *$'\r'* ]]; then
+              log_error "STEAM_USER contains invalid control characters"
               exit 1
           fi
           
-          if [[ -n "$STEAM_PASS" ]] && [[ "$STEAM_PASS" =~ $suspicious_chars ]]; then
-              log_error "STEAM_PASS contains suspicious characters"
+          if [[ -n "$STEAM_PASS" ]] && { [[ "$STEAM_PASS" == *$'\n'* ]] || [[ "$STEAM_PASS" == *$'\r'* ]]; }; then
+              log_error "STEAM_PASS contains invalid control characters"
               exit 1
           fi
           
-          if [[ -n "$STEAM_AUTH" ]] && [[ "$STEAM_AUTH" =~ $suspicious_chars ]]; then
-              log_error "STEAM_AUTH contains suspicious characters"
+          if [[ -n "$STEAM_AUTH" ]] && { [[ "$STEAM_AUTH" == *$'\n'* ]] || [[ "$STEAM_AUTH" == *$'\r'* ]]; }; then
+              log_error "STEAM_AUTH contains invalid control characters"
               exit 1
           fi
       }
@@ -777,7 +776,7 @@ scripts:
           local has_work=false
 
           # Check if there is anything to do at all
-          if [[ -n "${STEAM_LIBS_DEST:-}" ]] || [[ "${#LIB_COPY_ITEMS[@]}" -gt 0 ]] || [[ "$#" -gt 0 ]]; then
+          if [[ -n "${STEAM_LIBS_DEST:-}" ]] || [[ "${#LIB_COPY_ITEMS[@]}" -gt 0 ]]; then
               has_work=true
           fi
 
@@ -800,13 +799,8 @@ scripts:
               done
           fi
 
-          # --- Custom LIB_COPY_ITEMS or caller-supplied items ---
-          local items=()
-          if [[ "$#" -gt 0 ]]; then
-              items=("$@")
-          else
-              items=("${LIB_COPY_ITEMS[@]}")
-          fi
+          # --- Custom LIB_COPY_ITEMS ---
+          local items=("${LIB_COPY_ITEMS[@]}")
 
           local item src dest
           for item in "${items[@]}"; do
@@ -824,13 +818,12 @@ scripts:
       # ----------------------------
       # Cleanup Function
       # ----------------------------
+      # shellcheck disable=SC2329  # Invoked indirectly via: trap cleanup EXIT
       cleanup() {
           local exit_code=$?
           
           # Remove temporary files silently
           rm -f /tmp/steamcmd.tar.gz /tmp/depotdownloader.zip /tmp/steam_output.log 2>/dev/null || true
-          
-          # Clean up any leftover processes
           
           # Clear sensitive variables
           unset STEAM_PASS STEAM_AUTH
@@ -860,59 +853,39 @@ scripts:
           # Create a temporary file to capture the exit code
           local exit_code_file="/tmp/steam_exit_$$.code"
           
-          # Execute command with proper exit code handling
-          {
-              "${cmd_array[@]}" 2>&1
-              echo $? > "$exit_code_file"
-          } | while IFS= read -r line; do
+          # Execute command with proper exit code handling under set -euo pipefail
+          set +e
+          "${cmd_array[@]}" 2>&1 | while IFS= read -r line; do
               # Save raw line to temp file
               echo "$line" >> "$temp_output"
               
               # Remove ANSI escape codes for cleaner logging
               local clean_line
-              clean_line=$(echo "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g' | sed 's/(B\[m//g')
+              clean_line=$(printf '%s\n' "$line" | sed -r 's/\x1b\[[0-9;]*[mK]//g; s/\(B\[m//g')
               
               # Skip banner messages, license info, and other non-error messages
-              if [[ "$clean_line" =~ (Image by gOOvER|dsc.gg/goover|LICENSED UNDER|Redirecting stderr) ]] || \
+              if [[ "$clean_line" =~ (Image by gOOvER|discord\.goover\.dev|dsc\.gg/goover|LICENSED UNDER|Redirecting stderr) ]] || \
                  [[ "$clean_line" =~ ^[[:space:]]*$ ]]; then
                   continue
               fi
               
-              # Log relevant lines (filtered) to file
-              if ! echo "$clean_line" | grep -qiE "password|auth|token|secret"; then
-                  # Only log errors, warnings, progress, and important messages
-                  if [[ "$clean_line" =~ (ERROR|Failed|Warning|Success|Update|Downloading|Validating|progress|Installing|Loading) ]] || \
-                     [[ "$clean_line" =~ ^\ *\[.*\] ]] || \
-                     [[ "$clean_line" =~ "Depot download" ]] || \
-                     [[ "$clean_line" =~ "Connecting" ]] || \
-                     [[ "$clean_line" =~ "Waiting" ]] || \
-                     [[ "$clean_line" =~ "App" ]] || \
-                     [[ "$clean_line" =~ "state" ]]; then
-                      echo "$clean_line" >> "$INSTALL_LOG" 2>/dev/null || true
-                  fi
+              if printf '%s\n' "$clean_line" | grep -qiE "password|auth|token|secret"; then
+                  continue
               fi
               
-              # Show progress lines on screen (update%, downloading, validating, installing)
-              if [[ "$clean_line" =~ (Update|Downloading|Validating|Installing|Loading|progress|state|[0-9]+%) ]] || \
-                 [[ "$clean_line" =~ ^\ *\[.*\] ]] || \
-                 [[ "$clean_line" =~ "Success" ]] || \
-                 [[ "$clean_line" =~ "Depot download" ]] || \
-                 [[ "$clean_line" =~ "App.*[0-9]+" ]]; then
-                  # Filter out sensitive information before display
-                  if ! echo "$clean_line" | grep -qiE "password|auth|token|secret|login"; then
+              echo "$clean_line" >> "$INSTALL_LOG" 2>/dev/null || true
+              
+              # Show progress & error lines on screen (never swallow errors)
+              if printf '%s\n' "$clean_line" | grep -qiE "update|downloading|validating|installing|loading|progress|state|success|depot download|error|fail|warn|unable|cannot|denied|invalid|missing|no data|no space|timeout|app.*[0-9]+|[0-9]+%" || \
+                 [[ "$clean_line" =~ ^\ *\[.*\] ]]; then
+                  if ! printf '%s\n' "$clean_line" | grep -qiE "login"; then
                       printf "${BLUE}│${NC}  ${WHITE}%s${NC}\n" "$clean_line"
                   fi
               fi
           done
-          
-          # Read the exit code from the file
-          if [[ -f "$exit_code_file" ]]; then
-              exit_code=$(cat "$exit_code_file")
-              rm -f "$exit_code_file"
-          else
-              # If file doesn't exist, assume failure
-              exit_code=1
-          fi
+          exit_code="${PIPESTATUS[0]}"
+          set -e
+          rm -f "$exit_code_file"
           
           # Clean up temporary file
           rm -f "$temp_output"
@@ -1126,11 +1099,15 @@ scripts:
               exit 1
           fi
 
-          print_step "Installing $GAME_NAME..."
+          print_step "Bootstrapping SteamCMD self-update..."
           cd "$STEAMCMD_DIR"
+          # First run self-updates steamcmd.sh in-place; on bind/overlay mounts bash may exit 2
+          # ("error reading input file: No data available") after overwriting the script.
+          ./steamcmd.sh +quit >> "$INSTALL_LOG" 2>&1 || true
+          print_ok "SteamCMD ready"
 
-          # Bootstrap SteamCMD self-update once to prevent in-place overwrite exit code 2
-          ./steamcmd.sh +quit >/dev/null 2>&1 || true
+          print_step "Installing $GAME_NAME..."
+
           # Build SteamCMD command array
           declare -a steam_cmd=(
               "./steamcmd.sh"
@@ -1391,11 +1368,10 @@ scripts:
       echo ""
 
       exit 0
-    container: 'ghcr.io/goover/installers:debian'
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
-  -
-    sort: 8
+  - sort: 8
     name: '[SERVER] Auto Update'
     description: ''
     env_variable: AUTO_UPDATE
@@ -1405,10 +1381,9 @@ variables:
     rules:
       - required
       - boolean
-  -
-    sort: 2
+  - sort: 2
     name: '[SERVER] BlobSyncPort'
-    description: 'BlobSyncPort UDP port used by the BlobSync system to initialize game systems and exchange data.'
+    description: BlobSyncPort UDP port used by the BlobSync system to initialize game systems and exchange data.
     env_variable: BLOBSYNC_PORT
     default_value: ''
     user_viewable: true
@@ -1416,9 +1391,8 @@ variables:
     rules:
       - required
       - integer
-      - 'between:1024,65535'
-  -
-    sort: 6
+      - between:1024,65535
+  - sort: 6
     name: '[SERVER] Gamemode'
     description: |-
       Sets the difficulty game mode when creating a new save. This parameter is ignored if loading a save
@@ -1431,11 +1405,10 @@ variables:
     user_editable: true
     rules:
       - string
-      - 'in:normal,hard,hardsurvival,peaceful,custom'
-  -
-    sort: 4
+      - in:normal,hard,hardsurvival,peaceful,custom
+  - sort: 4
     name: '[SERVER] Max Players'
-    description: 'The maximum number of players allowed simultaneously on the server.'
+    description: The maximum number of players allowed simultaneously on the server.
     env_variable: MAX_PLAYERS
     default_value: 4
     user_viewable: true
@@ -1443,11 +1416,10 @@ variables:
     rules:
       - required
       - integer
-      - 'min:1'
-  -
-    sort: 1
+      - min:1
+  - sort: 1
     name: '[SERVER] QueryPort'
-    description: 'UDP port used by Steam to list the server and enable the discovery services.'
+    description: UDP port used by Steam to list the server and enable the discovery services.
     env_variable: QUERY_PORT
     default_value: ''
     user_viewable: true
@@ -1455,31 +1427,28 @@ variables:
     rules:
       - required
       - integer
-      - 'between:1024,65535'
-  -
-    sort: 7
+      - between:1024,65535
+  - sort: 7
     name: '[SERVER] Skip network Test'
-    description: 'if you have problems to connect to the server, set this to true'
+    description: if you have problems to connect to the server, set this to true
     env_variable: SKIP_TESTS
     default_value: true
     user_viewable: true
     user_editable: true
     rules:
       - boolean
-  -
-    sort: 3
+  - sort: 3
     name: '[SERVER] Server Name'
-    description: 'Name of the server visible in the server list, and in the Steam contacts.'
+    description: Name of the server visible in the server list, and in the Steam contacts.
     env_variable: SRV_NAME
-    default_value: 'Pterodactyl hosted Server'
+    default_value: Pterodactyl hosted Server
     user_viewable: true
     user_editable: true
     rules:
       - required
       - string
-      - 'max:60'
-  -
-    sort: 5
+      - max:60
+  - sort: 5
     name: '[SERVER] Password'
     description: ''
     env_variable: SRV_PW
@@ -1489,8 +1458,7 @@ variables:
     rules:
       - nullable
       - string
-  -
-    sort: 13
+  - sort: 13
     name: '[STEAM] STEAM_APPID'
     description: ''
     env_variable: STEAM_APPID
@@ -1500,9 +1468,8 @@ variables:
     rules:
       - required
       - string
-      - 'max:20'
-  -
-    sort: 12
+      - max:20
+  - sort: 12
     name: '[STEAM] WINDOWS_INSTALL'
     description: ''
     env_variable: WINDOWS_INSTALL
@@ -1512,9 +1479,8 @@ variables:
     rules:
       - required
       - string
-      - 'max:20'
-  -
-    sort: 10
+      - max:20
+  - sort: 10
     name: '[WINE] WINEARCH'
     description: ''
     env_variable: WINEARCH
@@ -1524,21 +1490,19 @@ variables:
     rules:
       - required
       - string
-      - 'max:20'
-  -
-    sort: 9
+      - max:20
+  - sort: 9
     name: '[WINE] WINEDEBUG'
     description: ''
     env_variable: WINEDEBUG
-    default_value: '-all'
+    default_value: -all
     user_viewable: false
     user_editable: false
     rules:
       - required
       - string
-      - 'max:20'
-  -
-    sort: 11
+      - max:20
+  - sort: 11
     name: '[WINE] WINETRICKS_RUN'
     description: ''
     env_variable: WINETRICKS_RUN

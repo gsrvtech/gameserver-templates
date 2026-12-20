@@ -1,25 +1,25 @@
 _comment: 'DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PANEL'
 meta:
   version: PLCN_v3
-  update_url: 'https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/games/cybermp/egg-cyber-m-p.yaml'
+  update_url: https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/games/cybermp/egg-cyber-m-p.yaml
 exported_at: '2026-11-20T00:00:00+00:00'
 name: CyberMP
 author: eggs@goover.dev
 uuid: 3c78ceb1-3eb5-4ea1-82a7-aff9f9fa0152
-description: 'CyberMP - multiplayer mod for Cyberpunk 2077. https://docs.cyber.mp'
+description: CyberMP - multiplayer mod for Cyberpunk 2077. https://docs.cyber.mp
 icon: null
-tags: {  }
-features: {  }
+tags: {}
+features: {}
 docker_images:
-  'Debian 13 (Trixie)': 'ghcr.io/goover/debian:13-trixie'
-file_denylist: {  }
+  Debian 13 (Trixie): ghcr.io/goover/debian:13-trixie
+file_denylist: {}
 startup_commands:
-  Default: 'LD_LIBRARY_PATH=./libs CYBERMP_TCP_HOST=0.0.0.0:{{SERVER_PORT}} CYBERMP_UDP_HOST=0.0.0.0:{{SERVER_PORT}} CYBERMP_CONNECTION_HOST_ADDR=${PUBLIC_ADDRESS:-127.0.0.1}:{{SERVER_PORT}} ./cybermp-server -run'
+  Default: LD_LIBRARY_PATH=./libs CYBERMP_TCP_HOST=0.0.0.0:{{SERVER_PORT}} CYBERMP_UDP_HOST=0.0.0.0:{{SERVER_PORT}} CYBERMP_CONNECTION_HOST_ADDR=${PUBLIC_ADDRESS:-127.0.0.1}:{{SERVER_PORT}} ./cybermp-server -run
 config:
-  files: {  }
+  files: {}
   startup:
-    done: 'Server started'
-  logs: {  }
+    done: Server started
+  logs: {}
   stop: quit
 scripts:
   installation:
@@ -65,6 +65,7 @@ scripts:
       YELLOW=$(tput setaf 3 2>/dev/null || echo "")
       BLUE=$(tput setaf 4 2>/dev/null || echo "")
       CYAN=$(tput setaf 6 2>/dev/null || echo "")
+      WHITE=$(tput setaf 7 2>/dev/null || echo "")
       BOLD=$(tput bold 2>/dev/null || echo "")
       NC=$(tput sgr0 2>/dev/null || echo "")
 
@@ -84,6 +85,14 @@ scripts:
           echo "${BLUE}│${NC}  ${RED}✗${NC} $*" >&2
           echo "$(date '+%Y-%m-%d %H:%M:%S') [ERROR] $*" >> "$INSTALL_LOG"
       }
+
+      clear 2>/dev/null || true
+      echo ""
+      echo "${BLUE}╔════════════════════════════════════════════════════════════════╗${NC}"
+      printf "${BLUE}║${NC}%23s${YELLOW}${BOLD}%s${NC}%24s${BLUE}║${NC}\n" "" "GAME INSTALLATION" ""
+      printf "${BLUE}║${NC}%28s${WHITE}%s${NC}%29s${BLUE}║${NC}\n" "" "CyberMP" ""
+      echo "${BLUE}╚════════════════════════════════════════════════════════════════╝${NC}"
+      echo ""
 
       # ----------------------------
       # Dependencies
@@ -221,12 +230,11 @@ scripts:
       echo ""
 
       exit 0
-    container: 'ghcr.io/goover/installers:debian'
+    container: ghcr.io/goover/installers:debian
     entrypoint: bash
 variables:
-  -
-    name: 'Server Version'
-    description: 'Release tag to install (e.g. v4.0.4-beta.1) or "latest". Reinstall the server to apply.'
+  - name: Server Version
+    description: Release tag to install (e.g. v4.0.4-beta.1) or "latest". Reinstall the server to apply.
     env_variable: SERVER_VERSION
     default_value: latest
     user_viewable: true
@@ -234,11 +242,10 @@ variables:
     rules:
       - required
       - string
-      - 'max:64'
+      - max:64
     sort: 1
-  -
-    name: 'Public Address'
-    description: 'Public IP or hostname clients use to connect (connection_host_addr). Port is added automatically. Defaults to 127.0.0.1 when empty.'
+  - name: Public Address
+    description: Public IP or hostname clients use to connect (connection_host_addr). Port is added automatically. Defaults to 127.0.0.1 when empty.
     env_variable: PUBLIC_ADDRESS
     default_value: ''
     user_viewable: true
@@ -246,11 +253,10 @@ variables:
     rules:
       - nullable
       - string
-      - 'max:255'
+      - max:255
     sort: 2
-  -
-    name: 'Max Players'
-    description: 'Maximum number of concurrent player slots.'
+  - name: Max Players
+    description: Maximum number of concurrent player slots.
     env_variable: CYBERMP_MAX_PLAYERS
     default_value: 20
     user_viewable: true
@@ -258,11 +264,10 @@ variables:
     rules:
       - required
       - integer
-      - 'between:1,1000'
+      - between:1,1000
     sort: 3
-  -
-    name: 'Masterlist Token'
-    description: 'Masterlist server token (private_token). Leave empty for private/local servers.'
+  - name: Masterlist Token
+    description: Masterlist server token (private_token). Leave empty for private/local servers.
     env_variable: CYBERMP_PRIVATE_TOKEN
     default_value: ''
     user_viewable: true
@@ -270,11 +275,10 @@ variables:
     rules:
       - nullable
       - string
-      - 'max:255'
+      - max:255
     sort: 4
-  -
-    name: 'Disable Voice'
-    description: 'Disable the built-in 3D positional VoIP server.'
+  - name: Disable Voice
+    description: Disable the built-in 3D positional VoIP server.
     env_variable: CYBERMP_DISABLE_VOICE
     default_value: 'false'
     user_viewable: true
@@ -282,11 +286,10 @@ variables:
     rules:
       - required
       - string
-      - 'in:true,false'
+      - in:true,false
     sort: 5
-  -
-    name: 'Phantom Liberty DLC'
-    description: 'Enable content from the Phantom Liberty expansion (ep2_dlc_enabled).'
+  - name: Phantom Liberty DLC
+    description: Enable content from the Phantom Liberty expansion (ep2_dlc_enabled).
     env_variable: CYBERMP_EP2_DLC_ENABLED
     default_value: 'false'
     user_viewable: true
@@ -294,5 +297,5 @@ variables:
     rules:
       - required
       - string
-      - 'in:true,false'
+      - in:true,false
     sort: 6
