@@ -10,7 +10,7 @@
     "description": "Uptime Kuma is an easy-to-use self-hosted monitoring tool.",
     "features": null,
     "docker_images": {
-        "Uptimekuma": "ghcr.io/pelican-eggs/apps:uptimekuma"
+        "Uptimekuma": "ghcr.io/goover/apps:uptimekuma"
     },
     "file_denylist": [],
     "startup": "if [[ -d .git ]] && [[ {{AUTO_UPDATE}} == \"1\" ]]; then npm run setup; fi; /usr/local/bin/node /home/container/server/server.js --port={{SERVER_PORT}}",
