@@ -16,12 +16,14 @@
 
 ## Download this Egg
 
-This is a **Pelican** YAML egg (`egg-athena-bot.yaml`).
+| Panel | File |
+| :--- | :--- |
+| **Pelican** (`PLCN_v3`) | [`egg-athena-bot.yaml`](egg-athena-bot.yaml) |
+| **Pterodactyl** (`PTDL_v2`) | [`pterodactyl-egg-athena-bot.json`](pterodactyl-egg-athena-bot.json) |
+| **Calagopus** (`CALA_v1`) | [`calagopus-egg-athena-bot.json`](calagopus-egg-athena-bot.json) |
 
-> **Pterodactyl users:** You can get a Pterodactyl-compatible version in two ways:
-> - 🔀 Convert it yourself with **[Scramble Egg Converter](https://redthirten.github.io/scramble-egg-converter/)**
-> - 💬 Download a pre-built version via `/egg download` in our **[Discord server](http://discord.gg/raurR4vshX)**
-
+> **Tip for Pelican Admins:** Install my [Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repos) plugin to browse, import, and update all eggs from this repository directly inside Pelican's official Egg Browser.
+> *Pterodactyl & Calagopus JSON files are automatically generated from the Pelican YAML source via [goover-dev/egg-converter-action](https://github.com/goover-dev/egg-converter-action).*
 ---
 
 ## MongoDB
@@ -47,7 +49,7 @@ No network port is required for this bot.
 
 Support is provided exclusively via Discord.
 
-[![Join our Discord server!](https://invidget.switchblade.xyz/raurR4vshX)](http://discord.gg/raurR4vshX)
+[![Discord](https://img.shields.io/discord/1158000498952126464?label=Discord&logo=discord&logoColor=white)](https://dsc.gg/goover)
 
 ---
 

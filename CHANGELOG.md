@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this repository will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+### Added
+- Imported 18 official gOOvER-authored eggs into Pelican `PLCN_v3` YAML format with modernized `_scripts/egg-install-script.sh` install scripts (`Among Us - Impostor Server`, `Citadel: Forged with Fire`, `Craftopia`, `Empyrion: Galactic Survival`, `Rising World Java Legacy`, `Rising World Unity`, `SCP:SL`, `SogeBot`, `Solace Crafting`, `Soldat`, `Space Engineers`, `Stationeers`, `Stationeers (BepInEx)`, `The Front`, `TS3 Manager`, `Uptime Kuma`, `Valheim BepInEx`, `Valheim Plus Mod`).
+- Added automated GitHub Actions conversion workflow (`.github/workflows/convert-eggs.yml`) powered by [`goover-dev/egg-converter-action@v1`](https://github.com/goover-dev/egg-converter-action) generating Pterodactyl (`PTDL_v2`) and Calagopus (`CALA_v1`) JSON files alongside every Pelican YAML egg.
+- Created 20 missing per-egg `README.md` files, `CONTRIBUTORS.md`, `CHANGELOG.md`, and `.github/assets/` branding files.
+
+### Changed
+- Rebuilt root `README.md` with full categorized catalog of all eggs (Pelican, Pterodactyl & Calagopus links), updated badges, and links to `goover-dev/custom-egg-repos`, `goover-dev/egg-converter-action`, and `goover-dev/rcon-cli`.
+- Updated 34 existing per-egg `README.md` files to replace legacy `switchblade.xyz` / `discord.gg/raurR4vshX` links with `https://dsc.gg/goover` and include direct download links for Pelican, Pterodactyl, and Calagopus formats.

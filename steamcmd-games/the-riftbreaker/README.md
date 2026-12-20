@@ -18,12 +18,14 @@
 
 ## Download this Egg
 
-This is a **Pelican** YAML egg (`egg-the-riftbreaker.yaml`).
+| Panel | File |
+| :--- | :--- |
+| **Pelican** (`PLCN_v3`) | [`egg-the-riftbreaker.yaml`](egg-the-riftbreaker.yaml) |
+| **Pterodactyl** (`PTDL_v2`) | [`pterodactyl-egg-the-riftbreaker.json`](pterodactyl-egg-the-riftbreaker.json) |
+| **Calagopus** (`CALA_v1`) | [`calagopus-egg-the-riftbreaker.json`](calagopus-egg-the-riftbreaker.json) |
 
-> **Pterodactyl users:** You can get a Pterodactyl-compatible version in two ways:
-> - 🔀 Convert it yourself with **[Scramble Egg Converter](https://redthirten.github.io/scramble-egg-converter/)**
-> - 💬 Download a pre-built version via `/egg download` in my **[Discord server](https://dsc.gg/goover)**
-
+> **Tip for Pelican Admins:** Install my [Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repos) plugin to browse, import, and update all eggs from this repository directly inside Pelican's official Egg Browser.
+> *Pterodactyl & Calagopus JSON files are automatically generated from the Pelican YAML source via [goover-dev/egg-converter-action](https://github.com/goover-dev/egg-converter-action).*
 ---
 
 ## Docker Image

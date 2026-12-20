@@ -19,12 +19,14 @@
 
 ## Download this Egg
 
-This is a **Pelican** YAML egg (`egg-pelican-memories-of-mars.yaml`).
+| Panel | File |
+| :--- | :--- |
+| **Pelican** (`PLCN_v3`) | [`egg-pelican-memories-of-mars.yaml`](egg-pelican-memories-of-mars.yaml) |
+| **Pterodactyl** (`PTDL_v2`) | [`pterodactyl-egg-memories-of-mars.json`](pterodactyl-egg-memories-of-mars.json) |
+| **Calagopus** (`CALA_v1`) | [`calagopus-egg-memories-of-mars.json`](calagopus-egg-memories-of-mars.json) |
 
-> **Pterodactyl users:** You can get a Pterodactyl-compatible version in two ways:
-> - 🔀 Convert it yourself with **[Scramble Egg Converter](https://redthirten.github.io/scramble-egg-converter/)**
-> - 💬 Download a pre-built version via `/egg download` in our **[Discord server](http://discord.gg/raurR4vshX)**
-
+> **Tip for Pelican Admins:** Install my [Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repos) plugin to browse, import, and update all eggs from this repository directly inside Pelican's official Egg Browser.
+> *Pterodactyl & Calagopus JSON files are automatically generated from the Pelican YAML source via [goover-dev/egg-converter-action](https://github.com/goover-dev/egg-converter-action).*
 ---
 
 ## Server Ports
@@ -41,7 +43,7 @@ This is a **Pelican** YAML egg (`egg-pelican-memories-of-mars.yaml`).
 
 Support is provided exclusively via Discord.
 
-[![Join our Discord server!](https://invidget.switchblade.xyz/raurR4vshX)](http://discord.gg/raurR4vshX)
+[![Discord](https://img.shields.io/discord/1158000498952126464?label=Discord&logo=discord&logoColor=white)](https://dsc.gg/goover)
 
 ---
 

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="bgGlow1" cx="25%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#070a0f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bgGlow2" cx="78%" cy="76%" r="60%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#070a0f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cyanMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="goldMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047"/>
+      <stop offset="55%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="frameStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#1e293b" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="pillStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <filter id="glowC" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowG" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="#070a0f"/>
+  <rect width="1024" height="1024" fill="url(#bgGlow1)"/>
+  <rect width="1024" height="1024" fill="url(#bgGlow2)"/>
+  <rect x="44" y="44" width="936" height="936" rx="140" fill="none" stroke="url(#frameStroke)" stroke-width="5"/>
+
+  <text x="115" y="560" font-family="'Cascadia Code', Consolas, monospace" font-size="380" font-weight="700" fill="#1e293b" opacity="0.22">{</text>
+  <text x="710" y="560" font-family="'Cascadia Code', Consolas, monospace" font-size="380" font-weight="700" fill="#1e293b" opacity="0.22">}</text>
+
+  <!-- Large Geometric Terminal Prompt: >_ -->
+  <g transform="translate(0, -24)">
+    <path d="M 310 230 L 495 360 L 310 490" fill="none" stroke="url(#cyanMain)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" filter="url(#glowC)"/>
+    <rect x="530" y="454" width="185" height="44" rx="22" fill="url(#goldMain)" filter="url(#glowG)"/>
+  </g>
+
+  <!-- Wordmark: gOOvER -->
+  <text x="512" y="685" text-anchor="middle" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, monospace" font-size="172" font-weight="800" letter-spacing="-2">
+    <tspan fill="#f8fafc">g</tspan><tspan fill="url(#goldMain)">OO</tspan><tspan fill="#f8fafc">v</tspan><tspan fill="url(#cyanMain)">ER</tspan>
+  </text>
+
+  <!-- Sleek .dev Pill Badge -->
+  <rect x="372" y="744" width="280" height="86" rx="43" fill="#0d131f" stroke="url(#pillStroke)" stroke-width="4"/>
+  <text x="512" y="803" text-anchor="middle" font-family="'Cascadia Code', 'JetBrains Mono', Consolas, monospace" font-size="52" font-weight="700" letter-spacing="1">
+    <tspan fill="#f59e0b">.</tspan><tspan fill="#f8fafc">dev</tspan>
+  </text>
+</svg>

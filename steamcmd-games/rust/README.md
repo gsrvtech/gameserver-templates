@@ -16,12 +16,14 @@ The only aim in **Rust** is to survive. This Pelican egg installs Facepunch's Ru
 
 ## Download this Egg
 
-This is a **Pelican** YAML egg (`egg-rust.yaml`).
+| Panel | File |
+| :--- | :--- |
+| **Pelican** (`PLCN_v3`) | [`egg-rust.yaml`](egg-rust.yaml) |
+| **Pterodactyl** (`PTDL_v2`) | [`pterodactyl-egg-rust.json`](pterodactyl-egg-rust.json) |
+| **Calagopus** (`CALA_v1`) | [`calagopus-egg-rust.json`](calagopus-egg-rust.json) |
 
-> **Pterodactyl users:** You can get a Pterodactyl-compatible version in two ways:
-> - 🔀 Convert it yourself with **[Scramble Egg Converter](https://redthirten.github.io/scramble-egg-converter/)**
-> - 💬 Download a pre-built version via `/egg download` in our **[Discord server](http://discord.gg/raurR4vshX)**
-
+> **Tip for Pelican Admins:** Install my [Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repos) plugin to browse, import, and update all eggs from this repository directly inside Pelican's official Egg Browser.
+> *Pterodactyl & Calagopus JSON files are automatically generated from the Pelican YAML source via [goover-dev/egg-converter-action](https://github.com/goover-dev/egg-converter-action).*
 ---
 
 ## Docker Image
@@ -63,7 +65,7 @@ The server requires at least **4096 MB** of RAM to start and generate a map (lar
 
 Support is provided exclusively via Discord.
 
-[![Join our Discord server!](https://invidget.switchblade.xyz/raurR4vshX)](http://discord.gg/raurR4vshX)
+[![Discord](https://img.shields.io/discord/1158000498952126464?label=Discord&logo=discord&logoColor=white)](https://dsc.gg/goover)
 
 ---
 

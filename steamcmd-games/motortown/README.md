@@ -19,16 +19,14 @@
 
 ## Download this Egg
 
-This repository contains a **Proton** and a **Wine** egg.
+| Panel | File |
+| :--- | :--- |
+| **Pelican** (`PLCN_v3`) | [`pelican-egg-motor-town-proton.yaml`](pelican-egg-motor-town-proton.yaml) |
+| **Pterodactyl** (`PTDL_v2`) | [`pterodactyl-egg-motor-town-proton.json`](pterodactyl-egg-motor-town-proton.json) |
+| **Calagopus** (`CALA_v1`) | [`calagopus-egg-motor-town-proton.json`](calagopus-egg-motor-town-proton.json) |
 
-> **You should use the Proton egg.** Some systems cannot run Proton — use the Wine egg as a fallback in that case.
-
-These are **Pelican** YAML eggs.
-
-> **Pterodactyl users:** You can get a Pterodactyl-compatible version in two ways:
-> - 🔀 Convert it yourself with **[Scramble Egg Converter](https://redthirten.github.io/scramble-egg-converter/)**
-> - 💬 Download a pre-built version via `/egg download` in our **[Discord server](http://discord.gg/raurR4vshX)**
-
+> **Tip for Pelican Admins:** Install my [Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repos) plugin to browse, import, and update all eggs from this repository directly inside Pelican's official Egg Browser.
+> *Pterodactyl & Calagopus JSON files are automatically generated from the Pelican YAML source via [goover-dev/egg-converter-action](https://github.com/goover-dev/egg-converter-action).*
 ---
 
 ## Important: SteamGuard
@@ -57,7 +55,7 @@ These are **Pelican** YAML eggs.
 
 Support is provided exclusively via Discord.
 
-[![Join our Discord server!](https://invidget.switchblade.xyz/raurR4vshX)](http://discord.gg/raurR4vshX)
+[![Discord](https://img.shields.io/discord/1158000498952126464?label=Discord&logo=discord&logoColor=white)](https://dsc.gg/goover)
 
 ---
 
