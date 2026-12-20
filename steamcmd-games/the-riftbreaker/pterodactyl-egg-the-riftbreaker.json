@@ -6,7 +6,7 @@
     },
     "exported_at": "2026-11-30T17:58:00+00:00",
     "name": "The Riftbreaker",
-    "author": "eggs@goover.de",
+    "author": "eggs@goover.dev",
     "description": "The Riftbreaker co-op dedicated server (Wine Staging, Linux amd64). Open Campaign lets you choose your starting biome, explore at your own pace, and build the Prime Rift Station without story missions. Story Campaign follows Ashley and Mr. Riggs through guided missions starting in the Tropical Zone. Survival is a focused base-defense run against escalating enemy waves. Existing Save resumes the exact slot you name.",
     "features": [
         "steam_disk_space"

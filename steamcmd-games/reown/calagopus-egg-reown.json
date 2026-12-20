@@ -5,7 +5,7 @@
         "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/reown/calagopus-egg-reown.json"
     },
     "exported_at": "2026-01-10T06:42:00+00:00",
-    "author": "eggs@goover.de",
+    "author": "eggs@goover.dev",
     "name": "Reown",
     "description": "Renown is a game developed by RDBK Studios. It's creation derives from the inspiration of games such\nas Rust, Chivalry, Mordhau, and many other games in the survival PvP genre. Step into an intense\nmedieval multiplayer survival experience set in a vast, ever-evolving world. Whether alone or\nrallying allies, gather resources, build powerful strongholds, and engage in brutal battles for\ndominance.",
     "features": [

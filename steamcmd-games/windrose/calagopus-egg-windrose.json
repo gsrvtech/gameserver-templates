@@ -5,7 +5,7 @@
         "update_url": "https://raw.githubusercontent.com/gsrvtech/gameserver-templates/main/steamcmd-games/windrose/calagopus-egg-windrose.json"
     },
     "exported_at": "2026-05-18T00:00:00+00:00",
-    "author": "eggs@goover.de",
+    "author": "eggs@goover.dev",
     "name": "Windrose",
     "description": "Windrose is a survival adventure set in an alternative Age of Piracy. It features the classic \"build, craft, survive\" formula along with intense combat and engaging exploration on land and sea.",
     "features": [

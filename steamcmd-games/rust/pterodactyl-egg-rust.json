@@ -6,7 +6,7 @@
     },
     "exported_at": "2026-12-09T20:10:00+00:00",
     "name": "Rust",
-    "author": "eggs@goover.de",
+    "author": "eggs@goover.dev",
     "description": "The only aim in Rust is to survive. To do this you will need to overcome struggles such as hunger,\nthirst and cold. Build a fire. Build a shelter. Kill animals for meat. Protect yourself from other\nplayers, and kill them for meat. Create alliances with other players and form a town. Do whatever it\ntakes to survive. Built for Debian 13 (Trixie) & .NET 11 (RustEngine) with optional Steam beta\nbranch support (e.g. new-engine, staging) and modding framework selection (vanilla, oxide, carbon).",
     "features": [
         "steam_disk_space"

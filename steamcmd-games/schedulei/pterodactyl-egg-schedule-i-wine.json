@@ -6,7 +6,7 @@
     },
     "exported_at": "2026-05-18T00:00:00+00:00",
     "name": "Schedule I - Wine",
-    "author": "eggs@goover.de",
+    "author": "eggs@goover.dev",
     "description": "Schedule I is an open-world drug dealer simulation game by TVGS. This egg runs the dedicated server via the S1DedicatedServerMod (MelonLoader) under Wine. IMPORTANT: A Steam account that OWNS Schedule I (App ID: 3164500) is required to download the game files.",
     "features": [
         "steam_disk_space"
