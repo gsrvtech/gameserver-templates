@@ -26,9 +26,9 @@ Use my **[Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repo
 
 ---
 
-## Available Eggs (56 Total)
+## Available Eggs (62 Total)
 
-### SteamCMD Game Servers (44)
+### SteamCMD Game Servers (49)
 
 | Egg | Docs | Pelican (YAML) | Pterodactyl (JSON) | Calagopus (JSON) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -37,15 +37,19 @@ Use my **[Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repo
 | **Aloft Wine** | [README](steamcmd-games/aloft/README.md) | [YAML](steamcmd-games/aloft/egg-aloft-wine.yaml) | [JSON](steamcmd-games/aloft/pterodactyl-egg-aloft-wine.json) | [JSON](steamcmd-games/aloft/calagopus-egg-aloft-wine.json) |
 | **ARK: Survival Ascended** | [README](steamcmd-games/arksa/README.md) | [YAML](steamcmd-games/arksa/pelican-egg-arksa.yaml) | [JSON](steamcmd-games/arksa/pterodactyl-egg-arksa.json) | [JSON](steamcmd-games/arksa/calagopus-egg-arksa.json) |
 | **Aska Wine** | [README](steamcmd-games/aska/README.md) | [YAML](steamcmd-games/aska/egg-aska-wine.yaml) | [JSON](steamcmd-games/aska/pterodactyl-egg-aska-wine.json) | [JSON](steamcmd-games/aska/calagopus-egg-aska-wine.json) |
+| **Assetto Corsa Competizione** | [README](steamcmd-games/acc/README.md) | [YAML](steamcmd-games/acc/egg-assetto-corsa-competizione.yaml) | — | — |
 | **Astro Colony Linux** | [README](steamcmd-games/astrocolony/README.md) | [YAML](steamcmd-games/astrocolony/pelican-egg-astro-colony-linux.yaml) | [JSON](steamcmd-games/astrocolony/pterodactyl-egg-astro-colony-linux.json) | [JSON](steamcmd-games/astrocolony/calagopus-egg-astro-colony-linux.json) |
 | **Beasts of Bermuda** | [README](steamcmd-games/beastsofbermuda/README.md) | [YAML](steamcmd-games/beastsofbermuda/egg-pelican-beasts-of-bermuda.yaml) | [JSON](steamcmd-games/beastsofbermuda/pterodactyl-egg-beasts-of-bermuda.json) | [JSON](steamcmd-games/beastsofbermuda/calagopus-egg-beasts-of-bermuda.json) |
 | **Citadel: Forged with Fire** | [README](steamcmd-games/citadel/README.md) | [YAML](steamcmd-games/citadel/egg-citadel--forged-with-fire.yaml) | [JSON](steamcmd-games/citadel/pterodactyl-egg-citadel--forged-with-fire.json) | [JSON](steamcmd-games/citadel/calagopus-egg-citadel--forged-with-fire.json) |
 | **Craftopia** | [README](steamcmd-games/craftopia/README.md) | [YAML](steamcmd-games/craftopia/egg-craftopia.yaml) | [JSON](steamcmd-games/craftopia/pterodactyl-egg-craftopia.json) | [JSON](steamcmd-games/craftopia/calagopus-egg-craftopia.json) |
+| **Dark Messiah Wine** | [README](steamcmd-games/darkmessiah/README.md) | [YAML](steamcmd-games/darkmessiah/egg-dark-messiah-wine.yaml) | — | — |
 | **Echoes of Elysium** | [README](steamcmd-games/echosofelysium/README.md) | [YAML](steamcmd-games/echosofelysium/egg-echoes-of-elysium.yaml) | [JSON](steamcmd-games/echosofelysium/pterodactyl-egg-echoes-of-elysium.json) | [JSON](steamcmd-games/echosofelysium/calagopus-egg-echoes-of-elysium.json) |
 | **Eco** | [README](steamcmd-games/eco/README.md) | [YAML](steamcmd-games/eco/pelican-egg-eco.yaml) | [JSON](steamcmd-games/eco/pterodactyl-egg-eco.json) | [JSON](steamcmd-games/eco/calagopus-egg-eco.json) |
 | **Empyrion: Galactic Survival** | [README](steamcmd-games/empyrion/README.md) | [YAML](steamcmd-games/empyrion/egg-empyrion--galactic-survival.yaml) | [JSON](steamcmd-games/empyrion/pterodactyl-egg-empyrion--galactic-survival.json) | [JSON](steamcmd-games/empyrion/calagopus-egg-empyrion--galactic-survival.json) |
 | **Enshrouded** | [README](steamcmd-games/enshrouded/README.md) | [YAML](steamcmd-games/enshrouded/pelican-egg-enshrouded.yaml) | [JSON](steamcmd-games/enshrouded/pterodactyl-egg-enshrouded.json) | [JSON](steamcmd-games/enshrouded/calagopus-egg-enshrouded.json) |
+| **EXILED SCP:SL Egg** | [README](steamcmd-games/scpsl/exiled/README.md) | [YAML](steamcmd-games/scpsl/exiled/egg-scpsl-exiled.yaml) | — | — |
 | **Foundry** | [README](steamcmd-games/foundry/README.md) | [YAML](steamcmd-games/foundry/egg-foundry.yaml) | [JSON](steamcmd-games/foundry/pterodactyl-egg-foundry.json) | [JSON](steamcmd-games/foundry/calagopus-egg-foundry.json) |
+| **Last Oasis** | [README](steamcmd-games/lastoasis/README.md) | [YAML](steamcmd-games/lastoasis/egg-last-oasis.yaml) | — | — |
 | **Memories of Mars** | [README](steamcmd-games/memoriesofmars/README.md) | [YAML](steamcmd-games/memoriesofmars/egg-pelican-memories-of-mars.yaml) | [JSON](steamcmd-games/memoriesofmars/pterodactyl-egg-memories-of-mars.json) | [JSON](steamcmd-games/memoriesofmars/calagopus-egg-memories-of-mars.json) |
 | **MotorTown - Proton** | [README](steamcmd-games/motortown/README.md) | [YAML](steamcmd-games/motortown/pelican-egg-motor-town-proton.yaml) | [JSON](steamcmd-games/motortown/pterodactyl-egg-motor-town-proton.json) | [JSON](steamcmd-games/motortown/calagopus-egg-motor-town-proton.json) |
 | **Nightingale** | [README](steamcmd-games/nightingale/README.md) | [YAML](steamcmd-games/nightingale/egg-pelican-nightingale.yaml) | [JSON](steamcmd-games/nightingale/pterodactyl-egg-nightingale.json) | [JSON](steamcmd-games/nightingale/calagopus-egg-nightingale.json) |
@@ -60,6 +64,7 @@ Use my **[Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repo
 | **Schedule I - Wine** | [README](steamcmd-games/schedulei/README.md) | [YAML](steamcmd-games/schedulei/egg-schedule-i-wine.yaml) | [JSON](steamcmd-games/schedulei/pterodactyl-egg-schedule-i-proton.json) | [JSON](steamcmd-games/schedulei/calagopus-egg-schedule-i-proton.json) |
 | **SCP:SL** | [README](steamcmd-games/scpsl/README.md) | [YAML](steamcmd-games/scpsl/egg-s-c-p--s-l.yaml) | [JSON](steamcmd-games/scpsl/pterodactyl-egg-s-c-p--s-l.json) | [JSON](steamcmd-games/scpsl/calagopus-egg-s-c-p--s-l.json) |
 | **Scum Wine** | [README](steamcmd-games/scum/README.md) | [YAML](steamcmd-games/scum/egg-pelican-scum-wine.yaml) | [JSON](steamcmd-games/scum/pterodactyl-egg-scum-wine.json) | [JSON](steamcmd-games/scum/calagopus-egg-scum-wine.json) |
+| **Sniper Elite 4** | [README](steamcmd-games/sniperelite4/README.md) | [YAML](steamcmd-games/sniperelite4/egg-sniper-elite-4.yaml) | — | — |
 | **Solace Crafting** | [README](steamcmd-games/solacecrafting/README.md) | [YAML](steamcmd-games/solacecrafting/egg-solace-crafting.yaml) | [JSON](steamcmd-games/solacecrafting/pterodactyl-egg-solace-crafting.json) | [JSON](steamcmd-games/solacecrafting/calagopus-egg-solace-crafting.json) |
 | **Soldat** | [README](steamcmd-games/soldat/README.md) | [YAML](steamcmd-games/soldat/egg-soldat.yaml) | [JSON](steamcmd-games/soldat/pterodactyl-egg-soldat.json) | [JSON](steamcmd-games/soldat/calagopus-egg-soldat.json) |
 | **Sons Of The Forest** | [README](steamcmd-games/sonsoftheforest/README.md) | [YAML](steamcmd-games/sonsoftheforest/egg-sons-of-the-forest.yaml) | [JSON](steamcmd-games/sonsoftheforest/pterodactyl-egg-sons-of-the-forest.json) | [JSON](steamcmd-games/sonsoftheforest/calagopus-egg-sons-of-the-forest.json) |
@@ -77,12 +82,13 @@ Use my **[Custom Egg Repositories](https://github.com/goover-dev/custom-egg-repo
 | **Voyagers of Nera** | [README](steamcmd-games/voyagersofnera/README.md) | [YAML](steamcmd-games/voyagersofnera/egg-pelican-voyagers-of-nera.yaml) | [JSON](steamcmd-games/voyagersofnera/pterodactyl-egg-voyagers-of-nera.json) | [JSON](steamcmd-games/voyagersofnera/calagopus-egg-voyagers-of-nera.json) |
 | **Windrose** | [README](steamcmd-games/windrose/README.md) | [YAML](steamcmd-games/windrose/egg-windrose.yaml) | [JSON](steamcmd-games/windrose/pterodactyl-egg-windrose.json) | [JSON](steamcmd-games/windrose/calagopus-egg-windrose.json) |
 
-### Standalone Game Servers (3)
+### Standalone Game Servers (4)
 
 | Egg | Docs | Pelican (YAML) | Pterodactyl (JSON) | Calagopus (JSON) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Among Us - Impostor Server** | [README](games/among-us/README.md) | [YAML](games/among-us/egg-among-us--impostor-server.yaml) | [JSON](games/among-us/pterodactyl-egg-among-us--impostor-server.json) | [JSON](games/among-us/calagopus-egg-among-us--impostor-server.json) |
 | **CyberMP** | [README](games/cybermp/README.md) | [YAML](games/cybermp/egg-cyber-m-p.yaml) | [JSON](games/cybermp/pterodactyl-egg-cyber-m-p.json) | [JSON](games/cybermp/calagopus-egg-cyber-m-p.json) |
+| **Kerbal Space Program - LMP Mod** | [README](games/ksp-lmp/README.md) | [YAML](games/ksp-lmp/egg-ksp-lmp.yaml) | — | — |
 | **Spellbreak- Community Version** | [README](games/Spellbreak/README.md) | [YAML](games/Spellbreak/egg-spellbreak--community-version.yaml) | [JSON](games/Spellbreak/pterodactyl-egg-spellbreak--community-version.json) | [JSON](games/Spellbreak/calagopus-egg-spellbreak--community-version.json) |
 
 ### Self-Hosted Applications (3)
