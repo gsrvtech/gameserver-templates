@@ -5,9 +5,8 @@ on:
     branches:
       - main
     paths:
-      - '**/*.yaml'
-      - '**/*.yml'
-      - '.github/workflows/convert-eggs.yml'
+      - '**/*egg*.yaml'
+      - '**/*egg*.yml'
   workflow_dispatch:
 
 permissions:
@@ -20,6 +19,7 @@ concurrency:
 jobs:
   convert:
     name: Convert Pelican YAML to Pterodactyl & Calagopus
+    if: github.event_name == 'workflow_dispatch' || (!startsWith(github.event.head_commit.message, 'docs') && !contains(github.event.head_commit.message, '[skip convert]'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
