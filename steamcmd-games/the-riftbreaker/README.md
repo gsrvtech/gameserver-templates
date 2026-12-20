@@ -6,7 +6,7 @@
 |--------|----------------------------|-------------------------------------------------------------------------------------|
 | gOOvER | https://github.com/gOOvER  | [![donate](https://img.shields.io/badge/Donate-Ko--fi-red)](https://donate.goover.dev) |
 
-*Based on [pelican-eggs/games-steamcmd#328](https://github.com/pelican-eggs/games-steamcmd/pull/328) and [pelican-eggs/yolks#387](https://github.com/pelican-eggs/yolks/pull/387), adapted for `ghcr.io/goover/games:riftbreaker` (built on `ghcr.io/goover/wine:staging`).*
+*Based on [pelican-eggs/games-steamcmd#328](https://github.com/pelican-eggs/games-steamcmd/pull/328) and [pelican-eggs/yolks#387](https://github.com/pelican-eggs/yolks/pull/387), adapted for `ghcr.io/goover/games:riftbreaker` (standalone `debian:trixie-slim` + WineHQ Staging).*
 
 ---
 
@@ -22,15 +22,15 @@ This is a **Pelican** YAML egg (`egg-the-riftbreaker.yaml`).
 
 > **Pterodactyl users:** You can get a Pterodactyl-compatible version in two ways:
 > - 🔀 Convert it yourself with **[Scramble Egg Converter](https://redthirten.github.io/scramble-egg-converter/)**
-> - 💬 Download a pre-built version via `/egg download` in our **[Discord server](http://discord.gg/raurR4vshX)**
+> - 💬 Download a pre-built version via `/egg download` in my **[Discord server](https://dsc.gg/goover)**
 
 ---
 
 ## Docker Image
 
-- `ghcr.io/goover/games:riftbreaker` (Linux `amd64`, based on `ghcr.io/goover/wine:staging`)
+- `ghcr.io/goover/games:riftbreaker` (Linux `amd64`, standalone `debian:trixie-slim` + WineHQ Staging + Python 3 + Xvfb)
 
-On first start, the Wine entrypoint automatically provisions `vcrun2022` and `d3dcompiler_47` into `/home/container/.wine`. Subsequent starts reuse the persistent prefix.
+The image ships a pre-built 64-bit Wine prefix template (`vcrun2022` + `d3dcompiler_47`) that is synced into `/home/container/.wine` on first start. Subsequent starts reuse the persistent prefix.
 
 ---
 
@@ -60,7 +60,7 @@ In `panel` mode, create `server/riftbreaker-secrets.json` to configure optional 
 
 Support is provided exclusively via Discord.
 
-[![Join our Discord server!](https://invidget.switchblade.xyz/raurR4vshX)](http://discord.gg/raurR4vshX)
+[![Join my Discord server!](https://invidget.switchblade.xyz/raurR4vshX)](https://dsc.gg/goover)
 
 ---
 
