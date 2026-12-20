@@ -5,7 +5,7 @@ All notable changes to this repository will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2026-12-20]
 ### Added
 - Imported 18 official gOOvER-authored eggs into Pelican `PLCN_v3` YAML format with modernized `_scripts/egg-install-script.sh` install scripts (`Among Us - Impostor Server`, `Citadel: Forged with Fire`, `Craftopia`, `Empyrion: Galactic Survival`, `Rising World Java Legacy`, `Rising World Unity`, `SCP:SL`, `SogeBot`, `Solace Crafting`, `Soldat`, `Space Engineers`, `Stationeers`, `Stationeers (BepInEx)`, `The Front`, `TS3 Manager`, `Uptime Kuma`, `Valheim BepInEx`, `Valheim Plus Mod`).
 - Added automated GitHub Actions conversion workflow (`.github/workflows/convert-eggs.yml`) powered by [`goover-dev/egg-converter-action@v1`](https://github.com/goover-dev/egg-converter-action) generating Pterodactyl (`PTDL_v2`) and Calagopus (`CALA_v1`) JSON files alongside every Pelican YAML egg.
