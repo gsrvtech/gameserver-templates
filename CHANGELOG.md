@@ -5,6 +5,16 @@ All notable changes to this repository will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Changed
+- **StarRupture (`steamcmd-games/starrupture`)**: Verified and updated egg for **Update 3: Custom Game & Hotfix 0.4.1** (Steam AppID `3809400`, public branch build `27247824`), updated `README.md` with Hotfix 0.4.1 branch & UDP-only port guidance, and added optional `EXTRA_FLAGS`, `VALIDATE`, and `STEAM_BETAID` variables.
+
+### Security
+- **StarRupture (`steamcmd-games/starrupture`)**: Added `DISABLE_REMOTE_CONTROL` (default `1`) appending `-RCWebControlDisable -RCWebInterfaceDisable` to the startup command to mitigate the unauthenticated Unreal Engine Remote Control HTTP vulnerability.
+
+### Fixed
+- **StarRupture (`steamcmd-games/starrupture`)**: Fixed empty default values on required `SESSION_NAME` (`MySaveGame`) and `SAVEGAME_NAME` (`AutoSave0.sav`) variables and corrected the `Save Intervall` typo to `Save Interval`.
+
 ## [2026-12-20]
 ### Added
 - Imported 6 additional eggs from `DevEggs` into Pelican `PLCN_v3` YAML format with modernized `_scripts/egg-install-script.sh` install scripts, `ghcr.io/goover/*` Docker images, and READMEs (`Last Oasis`, `Kerbal Space Program - LMP Mod`, `Sniper Elite 4`, `EXILED SCP:SL Egg`, `Assetto Corsa Competizione`, `Dark Messiah Wine`).

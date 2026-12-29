@@ -28,9 +28,14 @@
 
 ## Server Ports
 
-| Port       | Default               | Description               |
-|------------|-----------------------|---------------------------|
-| Game Port  | 7777 (configurable)   | Main game connection port |
+| Port       | Protocol | Default             | Description               |
+|------------|----------|---------------------|---------------------------|
+| Game Port  | **UDP only** | 7777 (configurable) | Main game connection port |
+
+> **Security Note (Hotfix 0.4.1 & Remote Control Vulnerability):**
+> - **UDP only:** Do **not** forward the game port over TCP. Forward **UDP only** to prevent external access to the built-in Unreal Engine Remote Control HTTP interface.
+> - **Mitigation enabled by default:** This egg enables `DISABLE_REMOTE_CONTROL=1` by default, passing `-RCWebControlDisable -RCWebInterfaceDisable` to block unauthenticated remote password/save manipulation.
+> - **Update 3 / Hotfix 0.4.1:** Dedicated Servers now run on the **default public branch** (`STEAM_APPID=3809400`, Windows 64-bit via `ghcr.io/goover/steam:proton`, ~23 GB disk space). The temporary `v.0.3.5_for_ds` client beta branch has been disabled — make sure your Steam client is switched back to **Default Public Version**.
 
 ---
 
@@ -43,14 +48,18 @@ For detailed configuration options, visit the official documentation:
 
 ### Key Settings
 
-| Variable       | Description                                               | Default | Editable |
-|----------------|-----------------------------------------------------------|---------|----------|
-| Session Name   | Name of the save game session                             | —       | Yes      |
-| Save Interval  | Time between automatic saves (in seconds)                 | 300     | Yes      |
-| Start New Game | Forces creation of a new world (set to true only once!)   | false   | Yes      |
-| Load Saved Game| Loads an existing save                                    | true    | Yes      |
-| Savegame Name  | Filename of the save to load                              | —       | Yes      |
-| AutoUpdate     | Enable automatic server updates                           | 1       | Yes      |
+| Variable                  | Description                                                                 | Default        | Editable |
+|---------------------------|-----------------------------------------------------------------------------|----------------|----------|
+| Session Name              | Name of the save game session (max 20 chars)                                | `MySaveGame`   | Yes      |
+| Save Interval             | Time between automatic saves (in seconds)                                   | `300`          | Yes      |
+| Load Saved Game           | Loads an existing save (`true` / `false`)                                   | `true`         | Yes      |
+| Savegame Name             | Filename of the save to load                                                | `AutoSave0.sav`| Yes      |
+| Start New Game            | Forces creation of a new world (set to `true` only once!)                   | `false`        | Yes      |
+| Disable Remote Control    | Appends `-RCWebControlDisable -RCWebInterfaceDisable` (recommended: `1`)    | `1`            | Yes      |
+| Extra Launch Flags        | Optional additional CLI flags passed to the server binary                   | —              | Yes      |
+| AutoUpdate                | Enable automatic SteamCMD server updates on startup                         | `1`            | Yes      |
+| Validate Server Files     | Validate server files during SteamCMD auto-update                           | `0`            | Yes      |
+| Beta Branch               | Optional Steam beta branch (leave empty for default public branch)          | —              | Yes      |
 
 ### Setting Admin & Join Passwords
 
