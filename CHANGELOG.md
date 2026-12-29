@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
-- **StarRupture (`steamcmd-games/starrupture`)**: Verified and updated egg for **Update 3: Custom Game & Hotfix 0.4.1** (Steam AppID `3809400`, public branch build `27247824`), updated `README.md` with Hotfix 0.4.1 branch & UDP-only port guidance, and added optional `EXTRA_FLAGS`, `VALIDATE`, and `STEAM_BETAID` variables.
+- **StarRupture (`steamcmd-games/starrupture`)**: Verified and updated egg for **Update 3: Custom Game & Hotfix 0.4.1** (Steam AppID `3809400`, public branch build `27247824`), regenerated the egg UUID (`580b528c-322a-4758-b7a4-784b1014ad3f`) to avoid colliding with the official Pelican egg, updated `README.md` with Hotfix 0.4.1 branch & UDP-only port guidance, and added optional `EXTRA_FLAGS`, `VALIDATE`, and `STEAM_BETAID` variables.
 
 ### Security
 - **StarRupture (`steamcmd-games/starrupture`)**: Added `DISABLE_REMOTE_CONTROL` (default `1`) appending `-RCWebControlDisable -RCWebInterfaceDisable` to the startup command to mitigate the unauthenticated Unreal Engine Remote Control HTTP vulnerability.
